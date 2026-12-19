@@ -1,0 +1,19 @@
+name = "boom-arena"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "ARENA"
+class_name = "Arena"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Arena"]
+
+[vars]
+ADMIN_USER = "ashiism"
+CARD_INFO = "6219-8619-3754-1380 به نام ..."
