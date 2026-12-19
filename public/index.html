@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .card h2{font-size:16px;margin:0 0 4px}
 .sub{color:var(--mute);font-size:13px;margin:0 0 10px}
-.stage{position:relative;background:var(--p2);border-radius:14px;height:210px;overflow:hidden;margin-bottom:8px}
+.stage{position:relative;background:linear-gradient(rgba(10,6,22,.5),rgba(10,6,22,.72)),url(img/crash-bg.webp) center/cover,var(--p2);border-radius:14px;height:210px;overflow:hidden;margin-bottom:8px}
 canvas{width:100%;height:100%;display:block}
 #mv{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:58px;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
 #mv small{display:block;font-size:14px;color:var(--mute);font-weight:600}
@@ -44,20 +44,31 @@ input[type=number],input.ltr{direction:ltr}
 .lane{position:relative;height:42px;border-bottom:2px dashed var(--line);direction:ltr}
 .lane:last-child{border:0}
 .lane::after{content:"";position:absolute;right:6px;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#fff 0 6px,#000 6px 12px);opacity:.6}
-.car{position:absolute;top:3px;font-size:30px;transform:scaleX(-1)}
+.car{position:absolute;top:5px}
+.car img{width:72px;height:auto;display:block}
 .lane.win{background:rgba(47,224,160,.18)}
 .cars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cars button img{width:100%;height:34px;object-fit:contain;display:block;margin:0 auto 2px}
+.hist span img{height:18px;vertical-align:middle;display:inline-block}
+.list img{height:18px;width:auto;vertical-align:middle}
 .cars button{border:2px solid var(--line);background:var(--p2);color:var(--ink);border-radius:12px;padding:6px;font:inherit;cursor:pointer}
 .cars button.on{border-color:var(--gold)}
 .cars small{display:block;color:var(--mute);font-size:11px}
 .mg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
 .mg button{aspect-ratio:1;border:0;border-radius:10px;background:var(--p2);font-size:24px;cursor:pointer;color:var(--ink)}
-.mg button.g{background:#0d5a44}.mg button.b{background:#7a1840}
-.tap{width:140px;height:140px;border-radius:50%;border:0;margin:6px auto;display:block;font-size:42px;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ffe08a,var(--gold));box-shadow:0 6px 0 #a56400}
-.tap:active{transform:translateY(5px);box-shadow:0 1px 0 #a56400}
+.mg button{background:linear-gradient(180deg,#2d2650,#1b1530);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--mute);font-size:20px}
+.mg button.g{background:url(img/tile-gem.webp) center/100% 100% no-repeat;box-shadow:0 0 10px rgba(170,90,255,.55)}
+.mg button.b{background:url(img/tile-bomb.webp) center/100% 100% no-repeat;box-shadow:0 0 10px rgba(255,77,141,.5)}
+.tap{width:130px;padding:0;border:0;background:none;margin:6px auto;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tap img{width:100%;height:auto;display:block;pointer-events:none;transition:transform .08s;filter:drop-shadow(0 6px 14px rgba(150,70,255,.5))}
+.tap:active img{transform:scale(.93)}
+.wimg{display:block;width:170px;max-width:60%;margin:4px auto 10px}
+.dimg{display:block;height:72px;width:auto;margin:0 auto 8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .box{background:var(--p2);border-radius:12px;padding:12px;text-align:center}
 .box b{display:block;font-size:17px}
+.box img{display:block;height:84px;width:auto;max-width:100%;object-fit:contain;margin:0 auto 6px}
+.vt img{height:22px;width:auto;vertical-align:middle;margin-left:4px}
 .box.cur{outline:2px solid var(--hot)}
 .note{font-size:12px;color:var(--mute);margin-top:8px}
 table{width:100%;border-collapse:collapse;font-size:12px}
@@ -172,10 +183,10 @@ td,th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}
 
 <section id="earn" class="hide">
   <div class="card"><h2>معدن سکه</h2><p class="sub">روی سکه بزن. معدن هم خودکار سکه می‌سازد.</p>
-    <button class="tap" id="tap" aria-label="ضربه">🪙</button>
+    <button class="tap" id="tap" aria-label="ضربه"><img src="img/coin.webp" alt=""></button>
     <p class="sub" id="rate" style="text-align:center"></p><button class="btn g" id="up"></button></div>
-  <div class="card"><h2>گردونه‌ی شانس</h2><p class="sub">هر ۶۰ ثانیه یک بار.</p><button class="btn hot" id="wheel">بچرخان</button></div>
-  <div class="card"><h2>جایزه‌ی روزانه</h2><p class="sub">هر ۲۴ ساعت ۳۰۰ سکه.</p><button class="btn ok" id="daily">دریافت</button></div>
+  <div class="card"><h2>گردونه‌ی شانس</h2><p class="sub">هر ۶۰ ثانیه یک بار.</p><img class="wimg" id="wimg" src="img/wheel.webp" alt=""><button class="btn hot" id="wheel">بچرخان</button></div>
+  <div class="card"><h2>جایزه‌ی روزانه</h2><p class="sub">هر ۲۴ ساعت ۳۰۰ سکه.</p><img class="dimg" src="img/pack2.webp" alt=""><button class="btn ok" id="daily">دریافت</button></div>
   <div class="card"><h2>برترین‌ها</h2><div class="list" id="top"></div></div>
 </section>
 
@@ -266,20 +277,22 @@ $('lo').onclick=()=>{try{localStorage.removeItem('bt')}catch(e){}location.reload
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;[...$('tabs').children].forEach(b=>b.classList.toggle('on',b===e.target));['crash','race','mines','earn','shop','admin'].forEach(s=>$(s).classList.toggle('hide',s!==t));if(t==='earn')tx({t:'top'});if(t==='admin')tx({t:'a_users'})};
 function ui(){
   if(!me)return;
-  $('coins').textContent=fa(me.coins)+' 🪙';$('vt').textContent=me.vip?VN[me.vip]:'';
+  $('coins').textContent=fa(me.coins)+' 🪙';if($('vt').dataset.v!==String(me.vip)){$('vt').dataset.v=me.vip;$('vt').innerHTML=me.vip?`<img src="img/vip${me.vip}.webp" alt="">${VN[me.vip]}`:''}
   $('tadmin').classList.toggle('hide',!me.admin);
   $('rate').textContent='معدن سطح '+fa(me.mine)+': '+fa((me.mine*VM[me.vip]).toFixed(1))+' سکه در ثانیه';
   $('up').textContent='ارتقای معدن ('+fa(Math.round(80*Math.pow(me.mine,1.7)))+' سکه)';
   const w=Math.ceil((me.wheel+6e4-Date.now())/1000),d=me.daily+864e5-Date.now();
   $('wheel').disabled=w>0;$('wheel').textContent=w>0?'صبر کن: '+fa(w)+' ثانیه':'بچرخان';
   $('daily').disabled=d>0;$('daily').textContent=d>0?'برگرد: '+fa(Math.ceil(d/36e5))+' ساعت دیگر':'دریافت';
-  $('tiers').innerHTML=[1,2,3].map(v=>`<div class="box ${me.vip===v?'cur':''}"><b>${VN[v]}</b><small>درآمد ×${fa(VM[v])} · ${fa(cfg.vp[v])} سکه</small><button class="btn g" data-v="${v}" ${me.vip>=v?'disabled':''} style="margin-top:8px">${me.vip===v?'فعال':me.vip>v?'دارید':'ارتقا'}</button></div>`).join('');
-  $('packs').innerHTML=(cfg.packs||[]).map((p,i)=>`<div class="box"><b>${fa(p.c)} 🪙</b><small>${fa(p.p)} تومان</small><button class="btn" data-p="${i}" style="margin-top:8px">خرید</button></div>`).join('');
+  const k1=me.vip+'|'+cfg.vp.join(),k2=JSON.stringify(cfg.packs);
+  if(ui.k1!==k1){ui.k1=k1;$('tiers').innerHTML=[1,2,3].map(v=>`<div class="box ${me.vip===v?'cur':''}"><img src="img/vip${v}.webp" alt=""><b>${VN[v]}</b><small>درآمد ×${fa(VM[v])} · ${fa(cfg.vp[v])} سکه</small><button class="btn g" data-v="${v}" ${me.vip>=v?'disabled':''} style="margin-top:8px">${me.vip===v?'فعال':me.vip>v?'دارید':'ارتقا'}</button></div>`).join('')}
+  if(ui.k2!==k2){ui.k2=k2;$('packs').innerHTML=(cfg.packs||[]).map((p,i)=>`<div class="box"><img src="img/pack${i%4}.webp" alt=""><b>${fa(p.c)} 🪙</b><small>${fa(p.p)} تومان</small><button class="btn" data-p="${i}" style="margin-top:8px">خرید</button></div>`).join('')}
   crashBtn();raceBtn();
 }
 setInterval(()=>{ui();if(me)tx({t:'collect'},1)},5000);setInterval(ui,1000);
 $('tap').onclick=()=>{tx({t:'tap',n:1});if(me)me.coins+=VM[me.vip],$('coins').textContent=fa(Math.floor(me.coins))+' 🪙'};
-$('up').onclick=()=>tx({t:'upg'});$('wheel').onclick=()=>tx({t:'wheel'});$('daily').onclick=()=>tx({t:'daily'});
+$('up').onclick=()=>tx({t:'upg'});$('wheel').onclick=()=>{if($('wheel').disabled)return;const w=$('wimg');spin.d=(spin.d||0)+1080+Math.floor(Math.random()*360);w.style.transition='transform 3s cubic-bezier(.17,.67,.2,1)';w.style.transform='rotate('+spin.d+'deg)';tx({t:'wheel'})};
+function spin(){}$('daily').onclick=()=>tx({t:'daily'});
 $('tiers').onclick=e=>{const v=e.target.dataset.v;if(v)tx({t:'vip',v:+v})};
 let pk=-1;
 $('packs').onclick=e=>{const i=e.target.dataset.p;if(i===undefined)return;pk=+i;const p=cfg.packs[i];$('pay').classList.remove('hide');$('pi').textContent='مبلغ '+fa(p.p)+' تومان را کارت‌به‌کارت کن به: '+cfg.card+' ، بعد کد پیگیری را اینجا بنویس.'};
@@ -315,17 +328,17 @@ function drawCrash(){
 }
 
 /* Race */
-const CARS=['🚗','🏎️','🚙','🚕'],CN=['قرمز','سریع','آبی','زرد'];
+const CN=['پژو ۴۰۵','پراید','پیکان','پژو ۲۰۶'],CI=i=>`<img src="img/car${i}.webp" alt="${CN[i]}">`;
 let rs={ph:'bet',left:0,el:0,times:[],w:-1,hist:[],bets:[]},rsel=0,rT=0;
-$('lanes').innerHTML=CARS.map((c,i)=>`<div class="lane" id="ln${i}"><span class="car" id="cr${i}">${c}</span></div>`).join('');
-$('cars').innerHTML=CARS.map((c,i)=>`<button data-c="${i}" class="${i?'':'on'}">${c}<small>${CN[i]}</small></button>`).join('');
+$('lanes').innerHTML=CN.map((c,i)=>`<div class="lane" id="ln${i}"><span class="car" id="cr${i}">${CI(i)}</span></div>`).join('');
+$('cars').innerHTML=CN.map((c,i)=>`<button data-c="${i}" class="${i?'':'on'}">${CI(i)}<small>${c}</small></button>`).join('');
 $('cars').onclick=e=>{const b=e.target.closest('button');if(!b)return;rsel=+b.dataset.c;[...$('cars').children].forEach((x,i)=>x.classList.toggle('on',i===rsel))};
 function onRace(d){
   if(d.ph==='race'&&rs.ph!=='race')rT=performance.now()-d.el;
   rs=d;
-  $('rs').textContent=d.ph==='bet'?'شرط‌بندی تا '+fa(Math.ceil(d.left/1000))+' ثانیه':d.ph==='race'?'مسابقه شروع شد':'برنده: '+CARS[d.w]+' '+CN[d.w];
-  $('rhist').innerHTML=d.hist.map(x=>`<span>${CARS[x]}</span>`).join('');
-  $('rbets').innerHTML=d.bets.map(b=>`<div><span>${esc(b.n)} ← ${CARS[b.c]}</span><span>${fa(b.a)}</span></div>`).join('');
+  $('rs').innerHTML=d.ph==='bet'?'شرط‌بندی تا '+fa(Math.ceil(d.left/1000))+' ثانیه':d.ph==='race'?'مسابقه شروع شد':'برنده: <img src="img/car'+d.w+'.webp" style="height:22px;vertical-align:middle" alt=""> '+CN[d.w];
+  $('rhist').innerHTML=d.hist.map(x=>`<span>${CI(x)}</span>`).join('');
+  $('rbets').innerHTML=d.bets.map(b=>`<div><span>${esc(b.n)} ← ${CI(b.c)}</span><span>${fa(b.a)}</span></div>`).join('');
   for(let i=0;i<4;i++)$('ln'+i).classList.toggle('win',d.ph==='result'&&d.w===i);
   raceBtn();
 }
@@ -337,7 +350,7 @@ $('rgo').onclick=()=>tx({t:'rbet',a:+$('rb').value,c:rsel});
     let p=0;
     if(rs.ph==='race'&&rs.times[i]){const x=Math.min(1,el/rs.times[i]);p=x<1?Math.max(0,x+0.03*Math.sin(el*5+i*2)):1}
     else if(rs.ph==='result')p=1;
-    $('cr'+i).style.left=(p*(100-12))+'%';
+    $('cr'+i).style.left='calc((100% - 78px) * '+p+')';
   }
   requestAnimationFrame(anim);
 })();
@@ -349,9 +362,9 @@ function onMines(d){
   mst=d.st;const bs=[...$('mg').children];
   bs.forEach(b=>{b.className='';b.textContent='?';b.disabled=d.st!=='play'});
   if(d.st==='idle'){$('mgo').textContent='شروع بازی';$('mgo').className='btn';$('mi').textContent='';return}
-  (d.open||[]).forEach(i=>{bs[i].className='g';bs[i].textContent='💎';bs[i].disabled=true});
+  (d.open||[]).forEach(i=>{bs[i].className='g';bs[i].textContent='';bs[i].disabled=true});
   if(d.st==='play'){$('mgo').textContent='برداشت '+fa(Math.floor(d.amt*d.mult))+' سکه';$('mgo').className='btn ok';$('mgo').disabled=!d.open.length;$('mi').textContent='ضریب فعلی ×'+fa(d.mult.toFixed(2));return}
-  d.mines.forEach(i=>{bs[i].className='b';bs[i].textContent='💣';bs[i].disabled=true});
+  d.mines.forEach(i=>{bs[i].className='b';bs[i].textContent='';bs[i].disabled=true});
   $('mgo').textContent='شروع دوباره';$('mgo').className='btn';$('mgo').disabled=false;mst='idle';
   $('mi').textContent=d.win?'برنده شدی: '+fa(d.pay)+' سکه':'به مین خوردی';
 }
