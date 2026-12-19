@@ -16,4 +16,4 @@ new_sqlite_classes = ["Arena"]
 
 [vars]
 ADMIN_USER = "ashiism"
-CARD_INFO = "6219-8619-3754-1380 به نام ..."
+CARD_INFO = "6219-8619-3754-1380"
