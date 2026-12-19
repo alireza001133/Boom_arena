@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بوم آرنا</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#150f2b;--panel:#231a43;--p2:#2f2358;--ink:#f1ecff;--mute:#a79cc9;--gold:#ffb703;--hot:#ff4d8d;--ok:#2fe0a0;--line:#3b2f6b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 400px at 80% -10%,#3a1f78 0,transparent 60%),var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.7;min-height:100vh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:600px;margin:0 auto;padding:10px 14px 40px}
+header{display:flex;justify-content:space-between;align-items:center;padding:6px 0 10px}
+h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.5px}
+.wallet{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 14px;font-weight:800;color:var(--gold);font-size:17px}
+.vt{font-size:12px;color:var(--hot);margin-left:6px;font-weight:600}
+.notice{background:#4a2a00;color:#ffd58a;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+nav{display:flex;gap:4px;background:var(--p2);padding:4px;border-radius:12px;margin-bottom:12px;overflow-x:auto}
+nav button{flex:none;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:7px 12px;border-radius:9px;cursor:pointer}
+nav button.on{background:var(--panel);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 10px}
+.stage{position:relative;background:var(--p2);border-radius:14px;height:210px;overflow:hidden;margin-bottom:8px}
+canvas{width:100%;height:100%;display:block}
+#mv{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:58px;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
+#mv small{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.hist{display:flex;gap:6px;overflow-x:auto;direction:ltr;margin:6px 0}
+.hist span{flex:none;font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;background:var(--p2)}
+.lo{color:var(--hot)}.hi{color:var(--ok)}
+.row{display:flex;gap:8px;margin:8px 0}
+.row>*{flex:1;min-width:0}
+label{font-size:12px;color:var(--mute);display:block}
+input,select{font:inherit;color:var(--ink);background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+input[type=number],input.ltr{direction:ltr}
+.btn{border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:800;cursor:pointer;background:var(--gold);color:#2a1a00;width:100%}
+.btn.hot{background:var(--hot);color:#fff}.btn.ok{background:var(--ok);color:#06281c}.btn.g{background:var(--p2);color:var(--ink)}
+.btn.s{width:auto;padding:4px 10px;font-size:12px;border-radius:8px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.list div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.w{color:var(--ok);font-weight:600}.l{color:var(--hot)}
+.lanes{background:var(--p2);border-radius:14px;padding:8px 0;margin-bottom:8px}
+.lane{position:relative;height:42px;border-bottom:2px dashed var(--line);direction:ltr}
+.lane:last-child{border:0}
+.lane::after{content:"";position:absolute;right:6px;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#fff 0 6px,#000 6px 12px);opacity:.6}
+.car{position:absolute;top:3px;font-size:30px;transform:scaleX(-1)}
+.lane.win{background:rgba(47,224,160,.18)}
+.cars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cars button{border:2px solid var(--line);background:var(--p2);color:var(--ink);border-radius:12px;padding:6px;font:inherit;cursor:pointer}
+.cars button.on{border-color:var(--gold)}
+.cars small{display:block;color:var(--mute);font-size:11px}
+.mg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.mg button{aspect-ratio:1;border:0;border-radius:10px;background:var(--p2);font-size:24px;cursor:pointer;color:var(--ink)}
+.mg button.g{background:#0d5a44}.mg button.b{background:#7a1840}
+.tap{width:140px;height:140px;border-radius:50%;border:0;margin:6px auto;display:block;font-size:42px;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ffe08a,var(--gold));box-shadow:0 6px 0 #a56400}
+.tap:active{transform:translateY(5px);box-shadow:0 1px 0 #a56400}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:var(--p2);border-radius:12px;padding:12px;text-align:center}
+.box b{display:block;font-size:17px}
+.box.cur{outline:2px solid var(--hot)}
+.note{font-size:12px;color:var(--mute);margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:30;display:grid;place-items:center;padding:20px}
+.ov .card{width:100%;max-width:360px}
+#toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;white-space:nowrap}
+#toast.show{opacity:1}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="ov" id="login">
+  <div class="card">
+    <h1>بوم آرنا</h1>
+    <p class="sub">با ثبت‌نام ۱۰۰۰ سکه‌ی هدیه می‌گیری. سکه فقط داخل بازی استفاده می‌شود.</p>
+    <div class="row"><div><label>نام کاربری (انگلیسی)</label><input id="lu" class="ltr" autocomplete="username"></div></div>
+    <div class="row"><div><label>رمز عبور</label><input id="lp" type="password" class="ltr" autocomplete="current-password"></div></div>
+    <div class="row"><button class="btn" id="bl">ورود</button><button class="btn g" id="br">ثبت‌نام</button></div>
+    <p class="note l" id="le"></p>
+  </div>
+</div>
+
+<div class="wrap">
+<header><h1>بوم آرنا</h1><div><span class="vt" id="vt"></span><span class="wallet" id="coins">۰</span></div></header>
+<div class="notice hide" id="notice"></div>
+<nav id="tabs">
+  <button data-t="crash" class="on">انفجار</button><button data-t="race">مسابقه</button><button data-t="mines">مین‌یاب</button>
+  <button data-t="earn">کسب سکه</button><button data-t="shop">فروشگاه</button><button data-t="admin" id="tadmin" class="hide">ادمین</button>
+</nav>
+
+<section id="crash">
+  <div class="stage"><canvas id="cv" width="520" height="340"></canvas><div id="mv"><div id="mn">×۱.۰۰<small id="ms"></small></div></div></div>
+  <div class="hist" id="chist"></div>
+  <div class="card">
+    <div class="row"><div><label>مبلغ شرط</label><input id="cb" type="number" value="50" min="10"></div><div><label>برداشت خودکار (ضریب)</label><input id="ca" type="number" step="0.1" placeholder="مثلاً 2"></div></div>
+    <button class="btn" id="cgo">ثبت شرط</button>
+    <div class="list" id="cbets" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section id="race" class="hide">
+  <div class="lanes" id="lanes"></div>
+  <p class="sub" id="rs" style="text-align:center"></p>
+  <div class="hist" id="rhist"></div>
+  <div class="card">
+    <p class="sub">روی ماشین برنده شرط ببند. اگر ببرد ۳.۷ برابر می‌گیری.</p>
+    <div class="cars" id="cars"></div>
+    <div class="row"><div><label>مبلغ شرط</label><input id="rb" type="number" value="50" min="10"></div></div>
+    <button class="btn" id="rgo">ثبت شرط</button>
+    <div class="list" id="rbets" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section id="mines" class="hide">
+  <div class="card">
+    <p class="sub">خانه‌های سالم را باز کن. هر خانه ضریب را بالا می‌برد. به مین بخوری همه‌چیز را می‌بازی.</p>
+    <div class="row"><div><label>مبلغ شرط</label><input id="mb" type="number" value="50" min="10"></div><div><label>تعداد مین</label><select id="mk"><option>1</option><option selected>3</option><option>5</option><option>8</option></select></div></div>
+    <div class="mg" id="mg"></div>
+    <button class="btn" id="mgo">شروع بازی</button>
+    <p class="sub" id="mi" style="text-align:center;margin-top:8px"></p>
+  </div>
+</section>
+
+<section id="earn" class="hide">
+  <div class="card"><h2>معدن سکه</h2><p class="sub">روی سکه بزن. معدن هم خودکار سکه می‌سازد.</p>
+    <button class="tap" id="tap" aria-label="ضربه">🪙</button>
+    <p class="sub" id="rate" style="text-align:center"></p><button class="btn g" id="up"></button></div>
+  <div class="card"><h2>گردونه‌ی شانس</h2><p class="sub">هر ۶۰ ثانیه یک بار.</p><button class="btn hot" id="wheel">بچرخان</button></div>
+  <div class="card"><h2>جایزه‌ی روزانه</h2><p class="sub">هر ۲۴ ساعت ۳۰۰ سکه.</p><button class="btn ok" id="daily">دریافت</button></div>
+  <div class="card"><h2>برترین‌ها</h2><div class="list" id="top"></div></div>
+</section>
+
+<section id="shop" class="hide">
+  <div class="card"><h2>خرید سکه</h2><p class="sub">پرداخت کارت‌به‌کارت. بعد از پرداخت کد پیگیری را ثبت کن تا ادمین تأیید کند.</p>
+    <div class="grid" id="packs"></div>
+    <div id="pay" class="hide" style="margin-top:10px"><p class="sub" id="pi"></p><input id="pr" placeholder="کد پیگیری پرداخت"><button class="btn" id="ps" style="margin-top:8px">ثبت سفارش</button></div></div>
+  <div class="card"><h2>ارتقا به VIP</h2><p class="sub">با سکه ارتقا بده تا درآمد سکه‌ات بیشتر شود.</p><div class="grid" id="tiers"></div></div>
+  <p class="note">سکه فقط داخل بازی استفاده می‌شود و به پول نقد تبدیل نمی‌شود.</p>
+</section>
+
+<section id="admin" class="hide">
+  <div class="card"><h2>آمار</h2><p class="sub" id="as"></p>
+    <div class="row"><input id="an" placeholder="پیام اطلاع‌رسانی برای همه"><button class="btn s" id="ansend" style="flex:none">ارسال</button></div></div>
+  <div class="card"><h2>سفارش‌های خرید سکه</h2><div class="list" id="ao"></div></div>
+  <div class="card"><h2>کاربرها</h2>
+    <div class="row"><input id="gu" class="ltr" placeholder="نام کاربر"><input id="ga" type="number" placeholder="مقدار سکه (منفی هم می‌شود)"></div>
+    <div class="row"><button class="btn ok" id="gg">اعمال سکه</button><button class="btn g" id="gr">تازه‌سازی</button></div>
+    <div style="overflow-x:auto"><table id="at"></table></div></div>
+</section>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=i=>document.getElementById(i),fa=n=>Number(n).toLocaleString('fa-IR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ws,me=null,cfg={card:'',packs:[],vp:[0,2000,8000,25000]},tab='crash';
+const VN=['عادی','برنزی','نقره‌ای','طلایی'],VM=[1,1.2,1.5,2];
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2000)}
+const tx=o=>ws&&ws.readyState===1&&ws.send(JSON.stringify(o));
+function conn(){
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  ws.onopen=()=>{let k=null;try{k=localStorage.getItem('bt')}catch(e){}if(k)tx({t:'auth',token:k})};
+  ws.onclose=()=>setTimeout(conn,1500);
+  ws.onmessage=e=>{const d=JSON.parse(e.data);H[d.t]&&H[d.t](d)};
+}
+const H={
+  auth(d){try{localStorage.setItem('bt',d.token)}catch(e){}cfg=d;me=d.me;$('login').classList.add('hide');ui();tx({t:'top'})},
+  me(d){me=d.me;ui()},
+  err(d){$('le').textContent=d.m;toast(d.m)},
+  toast(d){toast(d.m)},
+  logout(){try{localStorage.removeItem('bt')}catch(e){}$('login').classList.remove('hide')},
+  notice(d){$('notice').textContent=d.m;$('notice').classList.toggle('hide',!d.m)},
+  crash:onCrash,race:onRace,mines:onMines,
+  top(d){$('top').innerHTML=d.l.map((x,i)=>`<div><span>${fa(i+1)}. ${esc(x.n)}</span><span class="w">${fa(x.c)}</span></div>`).join('')},
+  refresh(){if(tab==='admin')tx({t:'a_users'})},
+  a_users:renderAdmin
+};
+$('bl').onclick=()=>tx({t:'login',u:$('lu').value,p:$('lp').value});
+$('br').onclick=()=>tx({t:'reg',u:$('lu').value,p:$('lp').value});
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;[...$('tabs').children].forEach(b=>b.classList.toggle('on',b===e.target));['crash','race','mines','earn','shop','admin'].forEach(s=>$(s).classList.toggle('hide',s!==t));if(t==='earn')tx({t:'top'});if(t==='admin')tx({t:'a_users'})};
+function ui(){
+  if(!me)return;
+  $('coins').textContent=fa(me.coins)+' 🪙';$('vt').textContent=me.vip?VN[me.vip]:'';
+  $('tadmin').classList.toggle('hide',!me.admin);
+  $('rate').textContent='معدن سطح '+fa(me.mine)+': '+fa((me.mine*VM[me.vip]).toFixed(1))+' سکه در ثانیه';
+  $('up').textContent='ارتقای معدن ('+fa(Math.round(80*Math.pow(me.mine,1.7)))+' سکه)';
+  const w=Math.ceil((me.wheel+6e4-Date.now())/1000),d=me.daily+864e5-Date.now();
+  $('wheel').disabled=w>0;$('wheel').textContent=w>0?'صبر کن: '+fa(w)+' ثانیه':'بچرخان';
+  $('daily').disabled=d>0;$('daily').textContent=d>0?'برگرد: '+fa(Math.ceil(d/36e5))+' ساعت دیگر':'دریافت';
+  $('tiers').innerHTML=[1,2,3].map(v=>`<div class="box ${me.vip===v?'cur':''}"><b>${VN[v]}</b><small>درآمد ×${fa(VM[v])} · ${fa(cfg.vp[v])} سکه</small><button class="btn g" data-v="${v}" ${me.vip>=v?'disabled':''} style="margin-top:8px">${me.vip===v?'فعال':me.vip>v?'دارید':'ارتقا'}</button></div>`).join('');
+  $('packs').innerHTML=(cfg.packs||[]).map((p,i)=>`<div class="box"><b>${fa(p.c)} 🪙</b><small>${fa(p.p)} تومان</small><button class="btn" data-p="${i}" style="margin-top:8px">خرید</button></div>`).join('');
+  crashBtn();raceBtn();
+}
+setInterval(()=>{ui();if(me)tx({t:'collect'})},5000);setInterval(ui,1000);
+$('tap').onclick=()=>{tx({t:'tap',n:1});if(me)me.coins+=VM[me.vip],$('coins').textContent=fa(Math.floor(me.coins))+' 🪙'};
+$('up').onclick=()=>tx({t:'upg'});$('wheel').onclick=()=>tx({t:'wheel'});$('daily').onclick=()=>tx({t:'daily'});
+$('tiers').onclick=e=>{const v=e.target.dataset.v;if(v)tx({t:'vip',v:+v})};
+let pk=-1;
+$('packs').onclick=e=>{const i=e.target.dataset.p;if(i===undefined)return;pk=+i;const p=cfg.packs[i];$('pay').classList.remove('hide');$('pi').textContent='مبلغ '+fa(p.p)+' تومان را کارت‌به‌کارت کن به: '+cfg.card+' ، بعد کد پیگیری را اینجا بنویس.'};
+$('ps').onclick=()=>{if(pk<0||!$('pr').value)return toast('کد پیگیری را بنویس');tx({t:'order',p:pk,ref:$('pr').value});$('pr').value='';$('pay').classList.add('hide')};
+
+/* Crash */
+let cs={ph:'wait',m:1,left:0,hist:[],bets:[]},pts=[],ct0=0,lastPh='';
+function onCrash(d){
+  if(d.ph==='run'&&lastPh!=='run'){pts=[];ct0=performance.now()}
+  if(d.ph==='wait')pts=[];
+  lastPh=d.ph;cs=d;
+  if(d.ph!=='wait')pts.push([(performance.now()-ct0)/1000,d.m]);
+  $('mn').firstChild.textContent='×'+fa(d.m.toFixed(2));
+  $('mv').style.color=d.ph==='crash'?'var(--hot)':'';
+  $('ms').textContent=d.ph==='wait'?'شروع دور تا '+fa(Math.ceil(d.left/1000))+' ثانیه':d.ph==='crash'?'منفجر شد':'';
+  $('chist').innerHTML=d.hist.map(x=>`<span class="${x<2?'lo':'hi'}">×${fa(x.toFixed(2))}</span>`).join('');
+  $('cbets').innerHTML=d.bets.map(b=>`<div><span>${esc(b.n)}</span><span class="${b.c?'w':d.ph==='crash'?'l':''}">${fa(b.a)}${b.c?' ← ×'+fa(b.c.toFixed(2)):''}</span></div>`).join('');
+  crashBtn();drawCrash();
+}
+function myC(){return me&&cs.bets.find(b=>b.n===me.name)}
+function crashBtn(){
+  const g=$('cgo'),b=myC();g.className='btn';
+  if(cs.ph==='wait'){g.disabled=!!b;g.textContent=b?'شرط ثبت شد':'ثبت شرط'}
+  else if(cs.ph==='run'&&b&&!b.c){g.className='btn ok';g.disabled=false;g.textContent='برداشت '+fa(Math.floor(b.a*cs.m))+' سکه'}
+  else{g.disabled=true;g.textContent=cs.ph==='run'?'منتظر دور بعد':'انفجار!'}
+}
+$('cgo').onclick=()=>{if(cs.ph==='wait')tx({t:'cbet',a:+$('cb').value,auto:+$('ca').value});else tx({t:'ccash'})};
+function drawCrash(){
+  const c=$('cv'),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);if(pts.length<2)return;
+  const mt=Math.max(6,pts[pts.length-1][0]),mm=Math.max(2,cs.m);
+  x.lineWidth=5;x.lineCap='round';x.strokeStyle=cs.ph==='crash'?'#ff4d8d':'#ffb703';x.beginPath();
+  pts.forEach(([t,v],i)=>{const px=10+(t/mt)*(W-30),py=H-12-((v-1)/(mm-1))*(H-40);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+}
+
+/* Race */
+const CARS=['🚗','🏎️','🚙','🚕'],CN=['قرمز','سریع','آبی','زرد'];
+let rs={ph:'bet',left:0,el:0,times:[],w:-1,hist:[],bets:[]},rsel=0,rT=0;
+$('lanes').innerHTML=CARS.map((c,i)=>`<div class="lane" id="ln${i}"><span class="car" id="cr${i}">${c}</span></div>`).join('');
+$('cars').innerHTML=CARS.map((c,i)=>`<button data-c="${i}" class="${i?'':'on'}">${c}<small>${CN[i]}</small></button>`).join('');
+$('cars').onclick=e=>{const b=e.target.closest('button');if(!b)return;rsel=+b.dataset.c;[...$('cars').children].forEach((x,i)=>x.classList.toggle('on',i===rsel))};
+function onRace(d){
+  if(d.ph==='race'&&rs.ph!=='race')rT=performance.now()-d.el;
+  rs=d;
+  $('rs').textContent=d.ph==='bet'?'شرط‌بندی تا '+fa(Math.ceil(d.left/1000))+' ثانیه':d.ph==='race'?'مسابقه شروع شد':'برنده: '+CARS[d.w]+' '+CN[d.w];
+  $('rhist').innerHTML=d.hist.map(x=>`<span>${CARS[x]}</span>`).join('');
+  $('rbets').innerHTML=d.bets.map(b=>`<div><span>${esc(b.n)} ← ${CARS[b.c]}</span><span>${fa(b.a)}</span></div>`).join('');
+  for(let i=0;i<4;i++)$('ln'+i).classList.toggle('win',d.ph==='result'&&d.w===i);
+  raceBtn();
+}
+function raceBtn(){const b=me&&rs.bets.find(x=>x.n===me.name),g=$('rgo');g.disabled=rs.ph!=='bet'||!!b;g.textContent=b?'شرط ثبت شد':rs.ph==='bet'?'ثبت شرط':'منتظر دور بعد'}
+$('rgo').onclick=()=>tx({t:'rbet',a:+$('rb').value,c:rsel});
+(function anim(){
+  const el=(performance.now()-rT)/1000;
+  for(let i=0;i<4;i++){
+    let p=0;
+    if(rs.ph==='race'&&rs.times[i]){const x=Math.min(1,el/rs.times[i]);p=x<1?Math.max(0,x+0.03*Math.sin(el*5+i*2)):1}
+    else if(rs.ph==='result')p=1;
+    $('cr'+i).style.left=(p*(100-12))+'%';
+  }
+  requestAnimationFrame(anim);
+})();
+
+/* Mines */
+$('mg').innerHTML=Array.from({length:25},(_,i)=>`<button data-i="${i}" disabled>?</button>`).join('');
+let mst='idle';
+function onMines(d){
+  mst=d.st;const bs=[...$('mg').children];
+  bs.forEach(b=>{b.className='';b.textContent='?';b.disabled=d.st!=='play'});
+  if(d.st==='idle'){$('mgo').textContent='شروع بازی';$('mgo').className='btn';$('mi').textContent='';return}
+  (d.open||[]).forEach(i=>{bs[i].className='g';bs[i].textContent='💎';bs[i].disabled=true});
+  if(d.st==='play'){$('mgo').textContent='برداشت '+fa(Math.floor(d.amt*d.mult))+' سکه';$('mgo').className='btn ok';$('mgo').disabled=!d.open.length;$('mi').textContent='ضریب فعلی ×'+fa(d.mult.toFixed(2));return}
+  d.mines.forEach(i=>{bs[i].className='b';bs[i].textContent='💣';bs[i].disabled=true});
+  $('mgo').textContent='شروع دوباره';$('mgo').className='btn';$('mgo').disabled=false;mst='idle';
+  $('mi').textContent=d.win?'برنده شدی: '+fa(d.pay)+' سکه':'به مین خوردی';
+}
+$('mgo').onclick=()=>{if(mst==='play')tx({t:'mcash'});else tx({t:'mstart',a:+$('mb').value,k:+$('mk').value})};
+$('mg').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined&&mst==='play')tx({t:'mopen',i:+i})};
+
+/* Admin */
+function renderAdmin(d){
+  const s=d.stats;$('as').textContent='کاربر: '+fa(s.users)+' | آنلاین: '+fa(s.online)+' | مجموع سکه‌ها: '+fa(s.coins)+' | سفارش در انتظار: '+fa(s.pending);
+  $('ao').innerHTML=d.orders.map(o=>`<div><span>${esc(o.n)} · ${fa(o.c)} سکه · ${fa(o.p)} ت · کد ${esc(o.ref)}</span>${o.s==='pending'?`<span><button class="btn ok s" data-o="${o.id}" data-k="1">تأیید</button> <button class="btn hot s" data-o="${o.id}" data-k="0">رد</button></span>`:`<span class="${o.s==='ok'?'w':'l'}">${o.s==='ok'?'تأیید شد':'رد شد'}</span>`}</div>`).join('')||'<div>سفارشی نیست</div>';
+  $('at').innerHTML='<tr><th>نام</th><th>سکه</th><th>VIP</th><th>وضعیت</th><th></th></tr>'+d.l.map(u=>`<tr><td>${esc(u.n)}${u.on?' 🟢':''}</td><td>${fa(u.c)}</td><td><select data-vu="${esc(u.n)}">${[0,1,2,3].map(v=>`<option value="${v}" ${u.v===v?'selected':''}>${VN[v]}</option>`).join('')}</select></td><td>${u.b?'مسدود':'فعال'}</td><td><button class="btn g s" data-bu="${esc(u.n)}" data-b="${u.b?0:1}">${u.b?'رفع مسدودی':'مسدود'}</button> <button class="btn g s" data-gu="${esc(u.n)}">انتخاب</button></td></tr>`).join('');
+}
+$('gg').onclick=()=>{tx({t:'a_give',n:$('gu').value,a:+$('ga').value})};
+$('gr').onclick=()=>tx({t:'a_users'});
+$('ansend').onclick=()=>tx({t:'a_notice',m:$('an').value});
+$('ao').onclick=e=>{const o=e.target.dataset.o;if(o)tx({t:'a_order',id:+o,ok:e.target.dataset.k==='1'})};
+$('at').onclick=e=>{const t=e.target.dataset;if(t.bu)tx({t:'a_ban',n:t.bu,b:t.b==='1'});if(t.gu)$('gu').value=t.gu};
+$('at').onchange=e=>{const n=e.target.dataset.vu;if(n)tx({t:'a_vip',n,v:+e.target.value})};
+conn();
+</script>
+</body>
+</html>
