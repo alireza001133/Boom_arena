@@ -117,6 +117,86 @@ td,th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}
 #toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;white-space:nowrap}
 #toast.show{opacity:1}
 .hide{display:none!important}
+
+/* ===== v3: چت / دونفره / نبرد دریا ===== */
+nav button{position:relative}
+.subtabs{display:flex;gap:4px;background:var(--p2);padding:4px;border-radius:12px;margin-bottom:10px}
+.subtabs button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:7px 8px;border-radius:9px;cursor:pointer}
+.subtabs button.on{background:var(--panel);color:var(--ink)}
+.bd{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--hot);color:#fff;font-size:11px;font-style:normal;font-weight:800;text-align:center;padding:0 5px;margin-right:4px}
+.msgs{height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px;background:var(--p2);border-radius:12px;margin-bottom:8px}
+.msg{max-width:84%;background:var(--panel);border:1px solid var(--line);border-radius:12px 12px 3px 12px;padding:4px 10px 3px;align-self:flex-start;word-break:break-word}
+.msg.me{align-self:flex-end;background:#3a2a74;border-radius:12px 12px 12px 3px}
+.msg b{display:block;font-size:12px;color:var(--gold)}
+.msg.me b{display:none}
+.msg span{font-size:14px}
+.msg small{display:block;font-size:10px;color:var(--mute);text-align:left;direction:ltr}
+.adm{font-style:normal;font-size:10px;background:var(--hot);color:#fff;border-radius:6px;padding:0 6px;margin-right:6px}
+.send{align-items:center}
+.send .btn{flex:none;width:auto;padding:9px 16px}
+.thh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.thh b{flex:1}
+.conv{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px dashed var(--line);cursor:pointer;font-size:14px}
+.conv:hover{background:var(--p2)}
+.conv small{display:block;color:var(--mute);font-size:12px}
+.on-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-left:6px}
+.empty{color:var(--mute);font-size:13px;text-align:center;padding:12px}
+
+/* دونفره */
+.gcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.gc{background:var(--p2);border:2px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer;color:var(--ink);font:inherit}
+.gc.on{border-color:var(--gold)}
+.gc span{display:block;font-size:30px;line-height:1.2}
+.gc b{font-size:13px}
+.rl-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px dashed var(--line);font-size:14px}
+.dh{display:flex;justify-content:space-between;align-items:center;text-align:center;gap:6px;margin-bottom:6px}
+.dh>div{flex:1;background:var(--p2);border-radius:12px;padding:6px}
+.dh>div.t{outline:2px solid var(--gold)}
+.dh small{display:block;color:var(--mute);font-size:11px}
+.dh .vs{flex:none;background:none;font-weight:800;color:var(--mute);padding:0 2px}
+.dst{text-align:center;font-weight:800;margin:6px 0;min-height:28px}
+.xo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:330px;margin:0 auto}
+.xo button{aspect-ratio:1;border:0;border-radius:14px;background:linear-gradient(180deg,#2d2650,#1b1530);box-shadow:inset 0 0 0 1.5px var(--line);font-size:48px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1}
+.xo button.x{color:var(--hot)}.xo button.o{color:#59d0ff}
+.xo button.win,.c4 .cc.win{box-shadow:0 0 0 3px var(--ok),0 0 18px var(--ok)}
+.c4{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:380px;margin:0 auto;background:#1c4fb0;padding:8px;border-radius:14px;direction:ltr}
+.c4 .cc{aspect-ratio:1;border:0;border-radius:50%;background:#0c1a3d;cursor:pointer;padding:0;transition:background .2s}
+.c4 .c0{background:radial-gradient(circle at 35% 30%,#ff9db8,#ff4d8d 60%,#b01e55)}
+.c4 .c1{background:radial-gradient(circle at 35% 30%,#fff2a8,#ffb703 60%,#b07a00)}
+.rps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:8px auto}
+.rps button{border:2px solid var(--line);background:var(--p2);border-radius:14px;font-size:44px;padding:10px 0;cursor:pointer}
+.rps button:disabled{opacity:.4}
+.rps button.sel{border-color:var(--gold)}
+.rres{text-align:center;font-size:42px;margin:6px 0}
+.rres small{display:block;font-size:12px;color:var(--mute)}
+
+/* نبرد دریا */
+.navmap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-bottom:10px;aspect-ratio:5/3;background:#07264a}
+.navmap canvas{width:100%;height:100%;cursor:pointer;touch-action:manipulation}
+.nvhint{position:absolute;left:8px;right:8px;bottom:6px;font-size:12px;color:#d7ecff;text-shadow:0 1px 3px #000;pointer-events:none;text-align:center}
+.nst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.nst div{background:var(--p2);border-radius:10px;padding:6px 4px;text-align:center}
+.nst small{display:block;font-size:11px;color:var(--mute)}
+.nst b{font-size:15px}
+.bar{height:10px;border-radius:6px;background:var(--p2);overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--hot),var(--gold),var(--ok));transition:width .4s}
+.it{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.it:last-child{border:0}
+.it img{width:58px;height:58px;flex:none;background:rgba(80,160,255,.12);border-radius:12px}
+.it .im{flex:1;min-width:0}
+.it .im b{font-size:14px;display:block}
+.it .im small{font-size:12px;color:var(--mute);display:block;line-height:1.5}
+.it .ib{display:flex;flex-direction:column;gap:4px;flex:none}
+.it .ib .btn{white-space:nowrap}
+.cnt{font-style:normal;color:var(--gold);font-size:12px;margin-right:4px}
+.step{display:flex;align-items:center;gap:6px;flex:none}
+.step button{width:30px;height:30px;border:0;border-radius:8px;background:var(--p2);color:var(--ink);font-size:18px;cursor:pointer}
+.step b{min-width:22px;text-align:center}
+.guide{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:11px;color:var(--mute)}
+.guide div{background:var(--p2);border-radius:10px;padding:6px 2px}
+.guide img{width:40px;height:40px;display:block;margin:0 auto 2px}
+.nres{background:var(--p2);border-radius:10px;padding:8px;margin-top:8px;font-size:13px;text-align:center}
+.cs{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -144,7 +224,7 @@ td,th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}
 <header><h1>بوم آرنا</h1><div><span class="vt" id="vt"></span><span class="wallet" id="coins">۰</span> <button class="btn g s" id="lo">خروج</button></div></header>
 <div class="notice hide" id="notice"></div>
 <nav id="tabs">
-  <button data-t="crash" class="on">انفجار</button><button data-t="race">مسابقه</button><button data-t="mines">مین‌یاب</button>
+  <button data-t="crash" class="on">انفجار</button><button data-t="race">مسابقه</button><button data-t="mines">مین‌یاب</button><button data-t="duel">دونفره</button><button data-t="navy">نبرد دریا</button><button data-t="chat">چت</button>
   <button data-t="earn">کسب سکه</button><button data-t="shop">فروشگاه</button><button data-t="admin" id="tadmin" class="hide">ادمین</button>
 </nav>
 
@@ -199,13 +279,91 @@ td,th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}
 </section>
 
 <section id="admin" class="hide">
-  <div class="card"><h2>آمار</h2><p class="sub" id="as"></p>
+  <div class="card"><h2>آمار</h2><p class="sub" id="as"></p><button class="btn g s" id="aclr" style="margin-bottom:8px">پاک‌سازی چت عمومی</button>
     <div class="row"><input id="an" placeholder="پیام اطلاع‌رسانی برای همه"><button class="btn s" id="ansend" style="flex:none">ارسال</button></div></div>
   <div class="card"><h2>سفارش‌های خرید سکه</h2><div class="list" id="ao"></div></div>
   <div class="card"><h2>کاربرها</h2>
     <div class="row"><input id="gu" class="ltr" placeholder="نام کاربر"><input id="ga" type="number" placeholder="مقدار سکه (منفی هم می‌شود)"></div>
     <div class="row"><button class="btn ok" id="gg">اعمال سکه</button><button class="btn g" id="gr">تازه‌سازی</button></div>
     <div style="overflow-x:auto"><table id="at"></table></div></div>
+</section>
+
+<section id="duel" class="hide">
+  <div id="dlobby">
+    <div class="card"><h2>بازی دونفره</h2><p class="sub">یک بازی انتخاب کن، مبلغ شرط را بزن و اتاق بساز. هر کس وصل شد بازی شروع می‌شود. برنده ۱.۹ برابر شرط را می‌گیرد، مساوی = برگشت سکه.</p>
+      <div class="gcards" id="gcards">
+        <button class="gc on" data-g="xo"><span>❌⭕</span><b>دوز</b></button>
+        <button class="gc" data-g="c4"><span>🔴🟡</span><b>چهار در یک ردیف</b></button>
+        <button class="gc" data-g="rps"><span>✊✋✌️</span><b>سنگ کاغذ قیچی</b></button>
+      </div>
+      <div class="row"><div><label>مبلغ شرط</label><select id="dst"><option value="0">رایگان</option><option value="50">۵۰ سکه</option><option value="100">۱۰۰ سکه</option><option value="500">۵۰۰ سکه</option><option value="1000">۱٬۰۰۰ سکه</option><option value="5000">۵٬۰۰۰ سکه</option></select></div></div>
+      <button class="btn" id="dnew">ساخت اتاق و منتظر حریف</button>
+    </div>
+    <div class="card"><h2>اتاق‌های باز</h2><div id="dlist"></div></div>
+    <p class="note">هر نوبت ۳۰ ثانیه وقت داری. اگر وقت تمام شود یا بازی را ترک کنی، می‌بازی.</p>
+  </div>
+  <div id="dgame" class="hide">
+    <div class="card">
+      <div class="dh"><div id="dp0"></div><div class="vs">⚔️</div><div id="dp1"></div></div>
+      <p class="sub" id="dinfo" style="text-align:center"></p>
+      <div class="dst" id="dstat"></div>
+      <div id="dboard"></div>
+      <div class="row" style="margin-top:12px"><button class="btn g" id="dleave">ترک بازی</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="navy" class="hide">
+  <div class="card"><h2>نبرد دریا ⚓</h2>
+    <div class="guide">
+      <div><img data-a="fish" alt="">۱. قایق بساز و از دریا طلا بگیر</div>
+      <div><img data-a="s" alt="">۲. با طلا موشک بساز</div>
+      <div><img data-a="aa" alt="">۳. پدافند و دیوار بساز</div>
+      <div><img data-a="b" alt="">۴. به جزیره‌ی بقیه حمله کن</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="nst">
+      <div><small>طلای دریا</small><b id="nvg">۰</b></div>
+      <div><small>درآمد / ثانیه</small><b id="nvi">۰</b></div>
+      <div><small>امتیاز جنگ</small><b id="nvs">۰</b></div>
+    </div>
+    <label>سلامت پایگاه <span id="nvh"></span></label><div class="bar"><i id="nvhb" style="width:100%"></i></div>
+    <p class="sub" id="nvsh" style="margin:4px 0 0"></p>
+  </div>
+  <div class="navmap"><canvas id="nvc" width="1000" height="600"></canvas><div class="nvhint" id="nvhint">روی یک جزیره بزن تا هدف حمله انتخاب شود. روی صندوق گنج بزن تا برداری.</div></div>
+  <div class="card hide" id="nvtgt"></div>
+  <div class="card"><h2>🚢 بندر</h2><p class="sub">قایق بخر تا از دریا طلا دربیاید. قایق بیشتر = انبار موشک بزرگ‌تر.</p><div id="nvboats"></div></div>
+  <div class="card"><h2>🚀 کارخانه‌ی موشک</h2><p class="sub" id="nvcap"></p><div id="nvms"></div></div>
+  <div class="card"><h2>🛡️ پدافند</h2><div id="nvdf"></div></div>
+  <div class="card"><h2>💰 خزانه</h2><p class="sub">سکه‌ی بازی را به طلای دریا تبدیل کن (۱ به ۱) یا طلا را برگردان (۱۰۰ طلا = ۸۰ سکه).</p>
+    <div class="row"><input id="nva" type="number" value="500" min="1"></div>
+    <div class="row"><button class="btn ok" id="nvdep">سکه ← طلا</button><button class="btn g" id="nvwd">طلا ← سکه</button></div></div>
+  <div class="card"><h2>📰 خبر جنگ</h2><div class="list" id="nvfeed"></div></div>
+  <div class="card"><h2>🏆 برترین فرماندهان</h2><div class="list" id="nvtop"></div></div>
+  <p class="note">جزیره‌ی تازه‌ساز ۱۵ دقیقه سپر محافظ دارد. وقتی خودت حمله کنی سپرت از بین می‌رود. پایگاه نابودشده ۳۰ دقیقه سپر می‌گیرد، ۳۰٪ قایق‌ها و نصف موشک‌هایش را از دست می‌دهد.</p>
+</section>
+
+<section id="chat" class="hide">
+  <div class="subtabs" id="ctabs">
+    <button data-c="g" class="on">عمومی</button><button data-c="p">پیوی <i class="bd hide" id="dbd2"></i></button><button data-c="s" id="csup">پشتیبانی (ادمین)</button>
+  </div>
+  <div id="cg" class="card">
+    <div class="msgs" id="cgm"></div>
+    <div class="row send"><input id="cgi" maxlength="300" placeholder="یک پیام برای همه بنویس..."><button class="btn" id="cgs">ارسال</button></div>
+  </div>
+  <div id="cp" class="card hide">
+    <div id="cplist">
+      <div class="row send"><input id="cps" class="ltr" maxlength="16" placeholder="جستجوی نام کاربر"><button class="btn g" id="cpsb">آنلاین‌ها</button></div>
+      <div id="cpres"></div>
+      <h2 style="margin-top:12px">گفتگوها</h2><div id="cpl"></div>
+    </div>
+    <div id="cpth" class="hide">
+      <div class="thh"><button class="btn g s" id="cpb">‹ بازگشت</button><b id="cpn"></b></div>
+      <div class="msgs" id="cpm"></div>
+      <div class="row send"><input id="cpi" maxlength="300" placeholder="پیام خصوصی..."><button class="btn" id="cpss">ارسال</button></div>
+    </div>
+  </div>
 </section>
 </div>
 <div id="toast"></div>
@@ -231,7 +389,7 @@ function conn(){
 let mode='login',busy=false,lt=null,pend=null;
 function setConn(s){
   const e=$('lst');e.className='lst '+(s==='ok'?'ok':s==='bad'?'bad':'');
-  $('lstt').textContent='نسخه ۲ | '+(s==='ok'?'متصل به سرور':s==='bad'?'خطا در اتصال به سرور':'در حال اتصال...');
+  $('lstt').textContent='نسخه ۳ | '+(s==='ok'?'متصل به سرور':s==='bad'?'خطا در اتصال به سرور':'در حال اتصال...');
 }
 function showErr(m){$('le').textContent=m||''}
 function setLoading(on,msg){
@@ -275,7 +433,6 @@ $('bl').onclick=submit;
 $('br').onclick=()=>{if(!busy){setMode(mode==='reg'?'login':'reg');($('lu').value?$('lp'):$('lu')).focus()}};
 ['lu','lp','lp2'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')submit()}));
 $('lo').onclick=()=>{try{localStorage.removeItem('bt')}catch(e){}location.reload()};
-$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;[...$('tabs').children].forEach(b=>b.classList.toggle('on',b===e.target));['crash','race','mines','earn','shop','admin'].forEach(s=>$(s).classList.toggle('hide',s!==t));if(t==='earn')tx({t:'top'});if(t==='admin')tx({t:'a_users'})};
 function ui(){
   if(!me)return;
   $('coins').textContent=fa(me.coins)+' 🪙';if($('vt').dataset.v!==String(me.vip)){$('vt').dataset.v=me.vip;$('vt').innerHTML=me.vip?`<img src="${D['vip'+me.vip]}" alt="">${VN[me.vip]}`:''}
@@ -384,6 +541,282 @@ $('ansend').onclick=()=>tx({t:'a_notice',m:$('an').value});
 $('ao').onclick=e=>{const o=e.target.dataset.o;if(o)tx({t:'a_order',id:+o,ok:e.target.dataset.k==='1'})};
 $('at').onclick=e=>{const t=e.target.dataset;if(t.bu)tx({t:'a_ban',n:t.bu,b:t.b==='1'});if(t.gu)$('gu').value=t.gu};
 $('at').onchange=e=>{const n=e.target.dataset.vu;if(n)tx({t:'a_vip',n,v:+e.target.value})};
+
+/* ===== تصاویر (SVG) ===== */
+const SV=b=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+b+'</svg>';
+const WAVE='<path d="M0 52q8-5 16 0t16 0 16 0 16 0v12H0z" fill="#1d6fb8" opacity=".55"/><path d="M0 52q8-5 16 0t16 0 16 0 16 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>';
+const ARTS={
+fish:SV('<path d="M6 36h52l-9 15H15z" fill="#c2562a"/><path d="M6 36h52l-2 3.5H8z" fill="#fff"/><rect x="18" y="22" width="17" height="14" rx="2" fill="#f4f1ea"/><rect x="21" y="26" width="11" height="5" rx="1" fill="#59b7ff"/><rect x="16" y="19" width="21" height="4" rx="1.5" fill="#ff4d8d"/><path d="M47 36V10" stroke="#6b4423" stroke-width="2.5"/><path d="M47 12l-12 22h12z" fill="#ffe9a8" stroke="#d9b45a"/><path d="M9 36q-7-6-5-16" stroke="#ffb703" stroke-width="1.6" fill="none" stroke-dasharray="2 2"/><circle cx="4" cy="20" r="2" fill="#ffb703"/>'+WAVE),
+cargo:SV('<path d="M3 38h58l-8 14H11z" fill="#22406e"/><rect x="3" y="38" width="58" height="3.5" fill="#d83b5b"/><rect x="7" y="29" width="10" height="9" fill="#f0a020"/><rect x="17" y="29" width="10" height="9" fill="#2fb3a0"/><rect x="27" y="29" width="10" height="9" fill="#e0524d"/><rect x="12" y="20" width="10" height="9" fill="#5b8def"/><rect x="22" y="20" width="10" height="9" fill="#f0a020"/><rect x="42" y="22" width="14" height="16" fill="#f4f1ea"/><rect x="45" y="26" width="8" height="4" fill="#59b7ff"/><rect x="48" y="14" width="5" height="8" fill="#d83b5b"/>'+WAVE),
+tank:SV('<path d="M2 40h60l-6 12H9z" fill="#2b2b3a"/><rect x="2" y="40" width="60" height="3.5" fill="#e0443a"/><rect x="6" y="33" width="38" height="7" rx="3.5" fill="#8b93a7"/><ellipse cx="13" cy="33" rx="5" ry="3" fill="#c7cfe2"/><ellipse cx="25" cy="33" rx="5" ry="3" fill="#c7cfe2"/><ellipse cx="37" cy="33" rx="5" ry="3" fill="#c7cfe2"/><path d="M8 30h34" stroke="#ffb703" stroke-width="2"/><rect x="47" y="22" width="11" height="18" fill="#f4f1ea"/><rect x="50" y="26" width="6" height="4" fill="#59b7ff"/><rect x="51" y="14" width="5" height="8" fill="#ffb703"/>'+WAVE),
+s:SV('<path d="M29 47q3 15 6 0z" fill="#ffb703"/><path d="M30.5 47q1.5 8 3 0z" fill="#fff"/><path d="M27 38l-9 11 10-3zM37 38l9 11-10-3z" fill="#ff4d8d"/><rect x="27" y="15" width="10" height="33" rx="4" fill="#d9e0f0"/><rect x="27" y="24" width="10" height="3.5" fill="#ff4d8d"/><path d="M27 17Q32-3 37 17z" fill="#ff4d8d"/><circle cx="32" cy="35" r="3" fill="#59b7ff"/>'),
+b:SV('<path d="M27 50q5 14 10 0z" fill="#ffb703"/><path d="M29.5 50q2.5 9 5 0z" fill="#fff"/><path d="M24 36l-11 16 12-4zM40 36l11 16-12-4z" fill="#e0443a"/><path d="M29 38h6v14h-6z" fill="#3b3f58"/><rect x="24" y="12" width="16" height="40" rx="6" fill="#aab4cc"/><rect x="24" y="22" width="16" height="4" fill="#3b3f58"/><rect x="24" y="40" width="16" height="3" fill="#ffb703"/><path d="M24 15Q32-9 40 15z" fill="#3b3f58"/><path d="M26 14Q32-3 38 14z" fill="#e0443a"/><circle cx="32" cy="32" r="3.5" fill="#59b7ff"/>'),
+c:SV('<path d="M12 29q-12 3 0 6z" fill="#ffb703"/><path d="M26 27l9-15h4l-5 15zM26 37l9 15h4l-5-15z" fill="#8b93a7"/><path d="M12 27l-5-9h6l5 9zM12 37l-5 9h6l5-9z" fill="#6b738f"/><rect x="11" y="26" width="41" height="12" rx="6" fill="#d9e0f0"/><path d="M50 26Q66 32 50 38z" fill="#ff4d8d"/><rect x="40" y="26" width="4" height="12" fill="#ff4d8d"/><circle cx="31" cy="32" r="2.5" fill="#59b7ff"/>'),
+aa:SV('<rect x="8" y="50" width="48" height="8" rx="3" fill="#4a4f66"/><rect x="20" y="40" width="24" height="12" rx="3" fill="#6b738f"/><circle cx="32" cy="38" r="9" fill="#8b93a7"/><circle cx="32" cy="38" r="4" fill="#ffb703"/><path d="M30 33L46 12M36 35L52 15" stroke="#dfe5f5" stroke-width="4.5" stroke-linecap="round"/><path d="M46 12l3-3M52 15l3-3" stroke="#ff4d8d" stroke-width="4" stroke-linecap="round"/><path d="M12 50V40M52 50V40" stroke="#6b738f" stroke-width="3"/><circle cx="12" cy="38" r="3" fill="#2fe0a0"/>'),
+wall:SV('<rect x="3" y="22" width="58" height="34" fill="#9aa1b8"/><path d="M3 22h8v-6h8v6h8v-6h8v6h8v-6h8v6h8v-6h3" fill="none"/><rect x="3" y="14" width="8" height="8" fill="#9aa1b8"/><rect x="19" y="14" width="8" height="8" fill="#9aa1b8"/><rect x="35" y="14" width="8" height="8" fill="#9aa1b8"/><rect x="51" y="14" width="8" height="8" fill="#9aa1b8"/><path d="M3 31h58M3 40h58M3 49h58" stroke="#6b738f" stroke-width="2"/><path d="M14 22v9M30 31v9M46 22v9M22 40v9M40 40v9M8 31v9" stroke="#6b738f" stroke-width="2"/><rect x="3" y="54" width="58" height="4" fill="#e8cf8f"/>'),
+chest:SV('<ellipse cx="32" cy="54" rx="22" ry="5" fill="#000" opacity=".25"/><rect x="10" y="30" width="44" height="22" rx="3" fill="#8a4b25"/><path d="M10 32Q10 16 32 16T54 32z" fill="#a85f2e"/><rect x="10" y="30" width="44" height="4" fill="#ffb703"/><rect x="28" y="28" width="8" height="10" rx="2" fill="#ffd25a" stroke="#b07a00"/><path d="M18 18v34M46 18v34" stroke="#ffb703" stroke-width="3"/><circle cx="32" cy="11" r="3" fill="#ffe9a8"/><circle cx="22" cy="13" r="2" fill="#ffe9a8"/><circle cx="42" cy="13" r="2" fill="#ffe9a8"/>')
+};
+const baseSvg=h=>{const c='hsl('+h+',85%,58%)';return SV('<ellipse cx="32" cy="50" rx="30" ry="11" fill="#2a8fd0" opacity=".45"/><ellipse cx="32" cy="47" rx="27" ry="9.5" fill="#e8cf8f"/><ellipse cx="32" cy="45" rx="22" ry="7" fill="#f3e0a8"/><rect x="21" y="27" width="22" height="18" fill="#8a8fa6"/><path d="M19 27h4v-4h4v4h4v-4h4v4h4v-4h4v4h2v3H19z" fill="#aeb3c8"/><rect x="28" y="36" width="8" height="9" rx="4" fill="#3b3f58"/><path d="M32 8v15" stroke="#5a3a1a" stroke-width="2"/><path d="M32 9h14l-4 5 4 5H32z" fill="'+c+'" stroke="#0006" stroke-width=".6"/><path d="M52 46q-1-9 2-15" stroke="#8a5a2b" stroke-width="2.2" fill="none"/><path d="M54 31q-8-4-11-1M54 31q8-4 10 0M54 31q-5-7-9-6M54 31q5-7 9-5" stroke="#2fb35a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="14" cy="45" r="3" fill="#cdb26f"/>')};
+const _au={};
+const art=k=>_au[k]||(_au[k]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ARTS[k]));
+const hueOf=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return h};
+const baseArt=n=>{const h=hueOf(n),k='base'+h;if(!ARTS[k])ARTS[k]=baseSvg(h);return k};
+const _ci={};
+const cimg=k=>{if(!_ci[k]){const i=new Image();i.src=art(k);_ci[k]=i}const i=_ci[k];return i.complete&&i.naturalWidth?i:null};
+document.querySelectorAll('img[data-a]').forEach(i=>i.src=art(i.dataset.a));
+
+/* ===== ناوبری تب‌ها ===== */
+const TABS=['crash','race','mines','duel','navy','chat','earn','shop','admin'];
+function setTab(t){
+  tab=t;[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  TABS.forEach(s=>$(s).classList.toggle('hide',s!==t));
+  if(t==='earn')tx({t:'top'});if(t==='admin')tx({t:'a_users'});
+  if(t==='navy')navOn();
+  if(t==='chat'){chatTab(ctab);scrollEnd($('cgm'))}
+  if(t==='duel')renderDuel();
+}
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t)setTab(t)};
+const scrollEnd=e=>{e.scrollTop=e.scrollHeight};
+const hhmm=ts=>new Date(ts).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+
+/* ===== چت ===== */
+let CG=[],CPL=[],CP=null,ctab='g';
+const msgH=(m,mine,adm)=>`<div class="msg ${mine?'me':''}"><b>${esc(m.f)}${m.a||m.f===adm?'<i class="adm">ادمین</i>':''}</b><span>${esc(m.m)}</span><small>${hhmm(m.ts)}</small></div>`;
+function drawG(){const e=$('cgm');e.innerHTML=CG.length?CG.map(m=>msgH(m,me&&m.f===me.name)).join(''):'<div class="empty">هنوز پیامی نیست. اولین نفر باش!</div>';scrollEnd(e)}
+function badge(){
+  const n=CPL.reduce((s,x)=>s+x.unread,0),b=$('dbd2');b.textContent=fa(n);b.classList.toggle('hide',!n);
+  let nb=$('nbd');if(!nb){nb=document.createElement('i');nb.id='nbd';nb.className='bd';document.querySelector('#tabs [data-t=chat]').appendChild(nb)}
+  nb.textContent=fa(n);nb.classList.toggle('hide',!n);
+}
+function ctHi(){[...$('ctabs').children].forEach(b=>b.classList.toggle('on',b.dataset.c===(ctab==='g'?'g':CP&&CP===cfg.adm?'s':'p')))}
+function chatTab(c){
+  ctab=c==='s'?'p':c;
+  if(c==='s'&&cfg.adm&&CP!==cfg.adm)openTh(cfg.adm);
+  $('cg').classList.toggle('hide',ctab!=='g');$('cp').classList.toggle('hide',ctab!=='p');
+  if(ctab==='p'&&!CP){tx({t:'dm_list'});tx({t:'usearch',q:''})}
+  if(ctab==='g')scrollEnd($('cgm'));
+  ctHi();
+}
+$('ctabs').onclick=e=>{const c=e.target.closest('button');if(!c)return;const k=c.dataset.c;if(k==='p'){CP=null;$('cplist').classList.remove('hide');$('cpth').classList.add('hide')}chatTab(k)};
+function drawL(){
+  $('cpl').innerHTML=CPL.length?CPL.map(x=>`<div class="conv" data-o="${esc(x.n)}"><div><b>${x.on?'<i class="on-dot"></i>':''}${esc(x.n)}${x.n===cfg.adm?'<i class="adm">ادمین</i>':''}</b><small>${esc(x.last)}</small></div>${x.unread?`<i class="bd">${fa(x.unread)}</i>`:''}</div>`).join(''):'<div class="empty">هنوز گفتگویی نداری. از بالا یک نفر را جستجو کن.</div>';
+  badge();
+}
+function openTh(n){
+  CP=n;$('cplist').classList.add('hide');$('cpth').classList.remove('hide');
+  $('cpn').textContent=n===cfg.adm?'پشتیبانی (ادمین: '+n+')':n;$('cpm').innerHTML='';
+  $('cg').classList.add('hide');$('cp').classList.remove('hide');ctab='p';ctHi();
+  tx({t:'dm_open',p:n});
+}
+$('cpl').onclick=$('cpres').onclick=e=>{const o=e.target.closest('[data-o]');if(o)openTh(o.dataset.o)};
+$('cpb').onclick=()=>{CP=null;$('cplist').classList.remove('hide');$('cpth').classList.add('hide');chatTab('p')};
+$('cpsb').onclick=()=>tx({t:'usearch',q:$('cps').value.trim()});
+$('cps').addEventListener('input',()=>tx({t:'usearch',q:$('cps').value.trim()},1));
+const sendG=()=>{const v=$('cgi').value.trim();if(v&&tx({t:'cg',m:v}))$('cgi').value=''};
+const sendP=()=>{const v=$('cpi').value.trim();if(v&&CP&&tx({t:'dm',to:CP,m:v}))$('cpi').value=''};
+$('cgs').onclick=sendG;$('cpss').onclick=sendP;
+$('cgi').addEventListener('keydown',e=>{if(e.key==='Enter')sendG()});
+$('cpi').addEventListener('keydown',e=>{if(e.key==='Enter')sendP()});
+Object.assign(H,{
+  cg_all(d){CG=d.l;drawG()},
+  cg(d){CG.push(d.m);if(CG.length>60)CG.shift();const e=$('cgm'),near=e.scrollHeight-e.scrollTop-e.clientHeight<80||d.m.f===(me&&me.name);drawG();if(!near)e.scrollTop=e.scrollTop},
+  dm_list(d){CPL=d.l;drawL()},
+  dm_hist(d){if(d.p!==CP)return;$('cpm').innerHTML=d.l.length?d.l.map(m=>msgH(m,m.f===me.name,cfg.adm)).join(''):'<div class="empty">'+(d.p===cfg.adm?'سوال یا مشکلت را برای ادمین بنویس.':'اولین پیام را بفرست.')+'</div>';scrollEnd($('cpm'))},
+  dm_new(d){
+    const open=tab==='chat'&&CP===d.p;
+    if(open){const e=$('cpm');if(e.querySelector('.empty'))e.innerHTML='';e.insertAdjacentHTML('beforeend',msgH(d.m,d.m.f===me.name,cfg.adm));scrollEnd(e)}
+    if(!d.mine){if(open)tx({t:'dm_open',p:d.p});else{toast('پیام جدید از '+d.p+(d.p===cfg.adm?' (ادمین)':''))}}
+    tx({t:'dm_list'},1);
+  },
+  usearch(d){$('cpres').innerHTML=d.l.length?'<h2 style="font-size:13px;color:var(--mute)">'+($('cps').value?'نتیجه‌ی جستجو':'کاربران آنلاین')+'</h2>'+d.l.map(x=>`<div class="conv" data-o="${esc(x.n)}"><b>${x.on?'<i class="on-dot"></i>':''}${esc(x.n)}</b><span class="btn s g" style="width:auto">پیام</span></div>`).join(''):'<div class="empty">کاربری پیدا نشد</div>'},
+  _:0
+});
+const _auth=H.auth;
+H.auth=d=>{_auth(d);$('csup').classList.toggle('hide',!!d.me.admin);navStop();};
+$('aclr')&&($('aclr').onclick=()=>tx({t:'a_clearchat'}));
+
+/* ===== بازی دونفره ===== */
+let DG='xo',LB=[],DR=null,dlt=0;
+const GN={xo:'دوز',c4:'چهار در یک ردیف',rps:'سنگ کاغذ قیچی'},GI={xo:'❌⭕',c4:'🔴🟡',rps:'✊✋✌️'},RP=['✊','✋','✌️'];
+$('gcards').onclick=e=>{const b=e.target.closest('button');if(!b)return;DG=b.dataset.g;[...$('gcards').children].forEach(x=>x.classList.toggle('on',x===b))};
+$('dnew').onclick=()=>tx({t:'rnew',g:DG,s:+$('dst').value});
+$('dlist').onclick=e=>{const id=e.target.dataset.j;if(id)tx({t:'rjoin',id})};
+$('dleave').onclick=()=>{if(!DR||DR.st==='done'){DR=null;renderDuel();return}if(DR.st==='play'&&!confirm('اگر بازی را ترک کنی می‌بازی. مطمئنی؟'))return;tx({t:'rleave'})};
+$('dboard').onclick=e=>{
+  const b=e.target.closest('button');if(!b||!DR||DR.st!=='play')return;
+  const i=+b.dataset.i;tx({t:'rmove',i:DR.g==='c4'?i%7:i});
+};
+H.lobby=d=>{LB=d.l;renderLobby()};
+H.room=d=>{DR=d.r;if(DR)dlt=Date.now()+DR.left;if(DR&&DR.st==='done'&&tab!=='duel')toast(DR.res==='d'?'بازی مساوی شد':DR.p[DR.res]===me.name?'بازی را بردی! 🎉':'بازی را باختی');renderDuel()};
+function renderLobby(){
+  const l=LB.filter(r=>!me||r.n!==me.name);
+  $('dlist').innerHTML=l.length?l.map(r=>`<div class="rl-row"><span>${GI[r.g]} ${GN[r.g]} · ${esc(r.n)}</span><span>${r.stake?fa(r.stake)+' 🪙':'رایگان'} <button class="btn s" data-j="${r.id}">ورود</button></span></div>`).join(''):'<div class="empty">اتاق بازی نیست. خودت یکی بساز!</div>';
+}
+function renderDuel(){
+  renderLobby();const g=!!DR;
+  $('dlobby').classList.toggle('hide',g);$('dgame').classList.toggle('hide',!g);
+  if(!g)return;
+  const r=DR,i=Math.max(0,r.p.indexOf(me.name)),o=r.p[1-i];
+  const pc=(n,k)=>`<b>${n?esc(n):'...'}</b><small>${n===me.name?'تو':'حریف'} · ${r.g==='xo'?(k?'⭕':'❌'):r.g==='c4'?(k?'🟡':'🔴'):''}</small>`;
+  $('dp0').innerHTML=pc(r.p[0],0);$('dp1').innerHTML=pc(r.p[1],1);
+  $('dp0').classList.toggle('t',r.st==='play'&&r.g!=='rps'&&r.turn===0);$('dp1').classList.toggle('t',r.st==='play'&&r.g!=='rps'&&r.turn===1);
+  $('dinfo').textContent=GN[r.g]+' · '+(r.stake?'شرط '+fa(r.stake)+' سکه':'رایگان');
+  $('dleave').textContent=r.st==='done'?'بازگشت به لابی':r.st==='wait'?'لغو اتاق':'ترک بازی';
+  let b='';
+  if(r.g==='xo')b='<div class="xo">'+r.board.map((v,k)=>`<button data-i="${k}" class="${v===0?'x':v===1?'o':''} ${r.line.includes(k)?'win':''}" ${r.st!=='play'||v!==null||r.turn!==i?'disabled':''}>${v===0?'✕':v===1?'◯':''}</button>`).join('')+'</div>';
+  else if(r.g==='c4')b='<div class="c4">'+r.board.map((v,k)=>`<button data-i="${k}" class="cc ${v===null?'':'c'+v} ${r.line.includes(k)?'win':''}" aria-label="ستون ${fa(k%7+1)}" ${r.st!=='play'?'disabled':''}></button>`).join('')+'</div>';
+  else{
+    const sc=r.sc,ch=r.ch[i];
+    b=`<div class="rres">${r.last?RP[r.last[i]]+' <small>در برابر</small> '+RP[r.last[1-i]]:'🎯'}<small>امتیاز: ${fa(sc[i])} - ${fa(sc[1-i])} (هر کس زودتر ۲ بار ببرد)</small></div><div class="rps">${RP.map((x,k)=>`<button data-i="${k}" ${r.st!=='play'||ch?'disabled':''}>${x}</button>`).join('')}</div>`;
+  }
+  $('dboard').innerHTML=b;
+  updDst();
+}
+function updDst(){
+  if(!DR)return;const r=DR,i=Math.max(0,r.p.indexOf(me.name)),o=r.p[1-i],left=Math.max(0,Math.ceil((dlt-Date.now())/1000));let s='';
+  if(r.st==='wait')s='⏳ منتظر ورود حریف...';
+  else if(r.st==='done')s=r.res==='d'?'🤝 مساوی شد — سکه‌ات برگشت':r.res===i?'🎉 بردی! '+(r.pay?'+'+fa(r.pay)+' سکه':''):'😔 باختی';
+  else if(r.g==='rps')s=r.ch[i]?'منتظر انتخاب '+esc(o)+'... ('+fa(left)+')':'انتخابت را بزن ('+fa(left)+' ثانیه)';
+  else s=r.turn===i?'✅ نوبت توست ('+fa(left)+')':'نوبت '+esc(o)+' ('+fa(left)+')';
+  $('dstat').innerHTML=s;
+}
+setInterval(updDst,500);
+
+/* ===== نبرد دریا ===== */
+const NN={fish:'قایق ماهیگیری',cargo:'کشتی باری',tank:'نفت‌کش',s:'موشک کوچک',c:'موشک کروز',b:'موشک بالستیک',aa:'پدافند موشکی',wall:'دیوار ساحلی'};
+const NV={cfg:null,me:null,pl:[],tre:null,feed:[],sel:null,fire:{s:0,c:0,b:0},lf:-1,fl:[],bm:[],loop:0,poll:0,built:false,t:Date.now()};
+function item(k,desc,acts){return`<div class="it" data-k="${k}"><img src="${art(k)}" alt=""><div class="im"><b>${NN[k]}<em class="cnt" id="ct_${k}"></em></b><small>${desc}</small></div><div class="ib">${acts}</div></div>`}
+function buildNavy(){
+  const c=NV.cfg,btn=(a,k,q,cost)=>`<button class="btn s" data-a="${a}" data-k="${k}" data-q="${q}" data-c="${cost*q}">${q>1?fa(q)+' عدد: ':''}${fa(cost*q)} 💰</button>`;
+  $('nvboats').innerHTML=['fish','cargo','tank'].map(k=>item(k,'درآمد '+fa(c.BT[k].r)+' طلا در ثانیه · حداکثر '+fa(c.BT[k].m),btn('n_buy',k,1,c.BT[k].c)+btn('n_buy',k,5,c.BT[k].c))).join('');
+  const md={s:'آسیب '+fa(c.MS.s.d)+' · ارزان و سریع',c:'آسیب '+fa(c.MS.c.d)+' · متعادل',b:'آسیب '+fa(c.MS.b.d)+' · سخت‌تر رهگیری می‌شود'};
+  $('nvms').innerHTML=['s','c','b'].map(k=>item(k,md[k],btn('n_mk',k,1,c.MS[k].c)+btn('n_mk',k,5,c.MS[k].c))).join('');
+  $('nvdf').innerHTML=item('aa','هر دستگاه ۷٪ شانس رهگیری موشک دشمن (تا ۸۰٪)',btn('n_def','aa',1,c.DF.aa.c))+item('wall','۵۰۰ سلامت بیشتر برای پایگاه',btn('n_def','wall',1,c.DF.wall.c));
+  NV.built=true;
+}
+const NCAP={fish:'boats',cargo:'boats',tank:'boats',s:'ms',c:'ms',b:'ms'};
+function updNavy(){
+  const m=NV.me;if(!m||!NV.built)return;
+  $('nvg').textContent=fa(m.cash);$('nvi').textContent=fa(m.inc);$('nvs').textContent=fa(m.score);
+  $('nvh').textContent=fa(m.hp)+' / '+fa(m.mx);$('nvhb').style.width=Math.max(0,m.hp/m.mx*100)+'%';
+  const shl=Math.max(0,m.sh-(Date.now()-NV.t));
+  $('nvsh').textContent=shl>0?'🛡️ سپر محافظ فعال: '+fa(Math.ceil(shl/60000))+' دقیقه (با اولین حمله‌ات از بین می‌رود)':'بدون سپر — دیگران می‌توانند به تو حمله کنند';
+  const tm=m.ms.s+m.ms.c+m.ms.b;
+  $('nvcap').textContent='انبار موشک: '+fa(tm)+' از '+fa(m.cap)+' — با خرید قایق بیشتر، ظرفیت بالا می‌رود';
+  ['fish','cargo','tank'].forEach(k=>$('ct_'+k).textContent=fa(m.boats[k])+'/'+fa(NV.cfg.BT[k].m));
+  ['s','c','b'].forEach(k=>$('ct_'+k).textContent='×'+fa(m.ms[k]));
+  ['aa','wall'].forEach(k=>$('ct_'+k).textContent=fa(m[k])+'/'+fa(NV.cfg.DF[k].m));
+  document.querySelectorAll('#navy .ib .btn').forEach(b=>b.disabled=m.cash<+b.dataset.c);
+  /* هدف */
+  const t=NV.sel&&NV.pl.find(p=>p.n===NV.sel),box=$('nvtgt');
+  if(!t){box.classList.add('hide');NV.lh=''}else{
+    box.classList.remove('hide');
+    const fire=['s','c','b'].map(k=>`<div class="it"><img src="${art(k)}" alt=""><div class="im"><b>${NN[k]}</b><small>داری: ${fa(m.ms[k])}</small></div><div class="step"><button data-f="${k}" data-d="-1">−</button><b>${fa(NV.fire[k])}</b><button data-f="${k}" data-d="1">+</button></div></div>`).join('');
+    const nf=NV.fire.s+NV.fire.c+NV.fire.b;
+    const html=`<h2><i class="cs" style="background:hsl(${hueOf(t.n)},85%,58%)"></i>${esc(t.n)} ${t.on?'<i class="on-dot"></i>':''}</h2><p class="sub">سلامت: ${fa(t.hp)} / ${fa(t.mx)} · امتیاز ${fa(t.sc)} ${t.sh?'· 🛡️ سپر فعال':''}</p><div class="bar"><i style="width:${t.hp/t.mx*100}%"></i></div>${fire}<div class="row"><button class="btn hot" id="nvfire" ${nf&&!t.sh?'':'disabled'}>🚀 شلیک ${nf?fa(nf)+' موشک':''}</button><button class="btn g" id="nvmsg" style="flex:none;width:auto">پیام</button></div><div class="nres hide" id="nvres"></div>`;
+    if(html!==NV.lh){NV.lh=html;box.innerHTML=html;if(NV.res)showRes()}
+  }
+  $('nvfeed').innerHTML=NV.feed.length?[...NV.feed].reverse().map(f=>f.tr?`<div><span>💰 ${esc(f.a)} صندوق گنج را پیدا کرد</span><span class="w">${fa(f.tr)}</span></div>`:`<div><span>🚀 ${esc(f.a)} ← ${esc(f.b)}</span><span>${fa(f.h)} برخورد · ${fa(f.i)} رهگیری${f.d?' 💥':''}</span></div>`).join(''):'<div><span>هنوز جنگی نشده</span></div>';
+  $('nvtop').innerHTML=[...NV.pl].sort((a,b)=>b.sc-a.sc).slice(0,8).map((p,i)=>`<div><span>${fa(i+1)}. <i class="cs" style="background:hsl(${hueOf(p.n)},85%,58%)"></i>${esc(p.n)}</span><span class="w">${fa(p.sc)}</span></div>`).join('');
+}
+function showRes(){
+  const r=NV.res,e=$('nvres');if(!e||!r||r.to!==NV.sel)return;
+  e.classList.remove('hide');e.innerHTML=`🚀 ${fa(r.hit)} برخورد · 🛡️ ${fa(r.int)} رهگیری · 💥 ${fa(r.dmg)} آسیب · 💰 ${fa(r.loot)} غنیمت${r.des?'<br><b>پایگاه دشمن نابود شد! 🎉</b>':''}`;
+}
+$('navy').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a)return tx({t:b.dataset.a,k:b.dataset.k,q:+b.dataset.q});
+  if(b.dataset.f){const k=b.dataset.f,mx=NV.me.ms[k];NV.fire[k]=Math.max(0,Math.min(mx,NV.fire[k]+ +b.dataset.d));NV.res=null;return updNavy()}
+  if(b.id==='nvfire'){tx({t:'n_atk',to:NV.sel,f:NV.fire});NV.fire={s:0,c:0,b:0}}
+  if(b.id==='nvmsg'){setTab('chat');chatTab('p');openTh(NV.sel)}
+};
+$('nvdep').onclick=()=>tx({t:'n_dep',a:+$('nva').value});$('nvwd').onclick=()=>tx({t:'n_wd',a:+$('nva').value});
+H.n_map=d=>{
+  NV.me=d.me;NV.pl=d.pl;NV.tre=d.tre;NV.feed=d.feed;NV.t=Date.now();NV.tre&&(NV.tre.t=Date.now());
+  if(d.cfg&&!NV.cfg){NV.cfg=d.cfg}
+  if(NV.cfg&&!NV.built)buildNavy();
+  if(NV.sel&&!NV.pl.some(p=>p.n===NV.sel))NV.sel=null;
+  /* انیمیشن شلیک‌ها */
+  const mx=d.feed.reduce((a,f)=>Math.max(a,f.id),0);
+  if(NV.lf<0)NV.lf=mx;
+  else d.feed.filter(f=>f.id>NV.lf&&f.b).forEach(f=>{
+    const A=NV.pl.find(p=>p.n===f.a),B=NV.pl.find(p=>p.n===f.b);if(!A||!B)return;
+    const n=Math.min(8,f.h+f.i);
+    for(let k=0;k<n;k++)NV.fl.push({a:A,b:B,t0:performance.now()+k*160,dur:1300,int:k<f.i,k:k%3===0?'s':k%3===1?'c':'b'});
+  });
+  NV.lf=Math.max(NV.lf,mx);
+  updNavy();
+};
+H.n_res=d=>{NV.res=d;if(d.to===NV.sel)showRes();toast(d.des?'پایگاه '+d.to+' نابود شد! 🎉':d.hit+' برخورد، '+d.int+' رهگیری')};
+function navOn(){
+  if(!NV.poll){tx({t:'n_map',cfg:NV.cfg?0:1});NV.poll=setInterval(()=>{if(tab==='navy'&&!document.hidden)tx({t:'n_map',cfg:NV.cfg?0:1},1)},3000)}
+  if(!NV.loop){NV.loop=1;requestAnimationFrame(navDraw)}
+}
+function navStop(){clearInterval(NV.poll);NV.poll=0;NV.lf=-1;if(tab==='navy')navOn()}
+setInterval(()=>{if(tab==='navy')updNavy()},1000);
+
+const NC=$('nvc'),NX=NC.getContext('2d');
+NC.addEventListener('click',e=>{
+  const r=NC.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1000,y=(e.clientY-r.top)/r.height*600;
+  if(NV.tre&&Math.hypot(NV.tre.x-x,NV.tre.y-y)<50){tx({t:'n_tre'});return}
+  let best=null,bd=55;for(const p of NV.pl){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p}}
+  if(!best)return;
+  if(me&&best.n===me.name){NV.sel=null;$('nvhint').textContent='این جزیره‌ی توست. قایق‌هایت در حال ماهیگیری‌اند.'}
+  else{NV.sel=best.n;NV.fire={s:0,c:0,b:0};NV.res=null;$('nvhint').textContent='هدف: '+best.n;}
+  updNavy();if(NV.sel)$('nvtgt').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+function navDraw(now){
+  if(tab!=='navy'||document.hidden){NV.loop=0;return}
+  const W=1000,H=600,T=now/1000,x=NX;
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0e4d86');g.addColorStop(1,'#06223f');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=1;x.setLineDash([6,10]);
+  for(let i=1;i<10;i++){x.beginPath();x.moveTo(i*100,0);x.lineTo(i*100,H);x.stroke()}
+  for(let i=1;i<6;i++){x.beginPath();x.moveTo(0,i*100);x.lineTo(W,i*100);x.stroke()}
+  x.setLineDash([]);x.lineWidth=2;
+  for(let r=0;r<12;r++){x.strokeStyle='rgba(255,255,255,'+(.04+.02*(r%3))+')';x.beginPath();for(let px=0;px<=W;px+=20){const py=r*52+14+Math.sin(px/60+T*.8+r)*6;px?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()}
+  x.textAlign='center';
+  /* جزیره‌ها */
+  for(const p of NV.pl){
+    const mine=me&&p.n===me.name,sel=NV.sel===p.n,im=cimg(baseArt(p.n)),S=mine?92:80;
+    const bob=Math.sin(T*1.2+p.x)*2;
+    if(im)x.drawImage(im,p.x-S/2,p.y-S/2+bob-6,S,S);
+    /* قایق‌های دورزن */
+    const bt=mine&&NV.me?Math.min(5,1+Math.floor((NV.me.boats.fish+NV.me.boats.cargo*2+NV.me.boats.tank*3)/4)):1;
+    for(let k=0;k<bt;k++){const a=T*.5+k*6.28/bt+p.x,bx=p.x+Math.cos(a)*58,by=p.y+14+Math.sin(a)*22,bi=cimg(mine&&k===1&&NV.me.boats.cargo?'cargo':mine&&k===2&&NV.me.boats.tank?'tank':'fish');if(bi)x.drawImage(bi,bx-15,by-18,30,30)}
+    if(p.sh){x.strokeStyle='rgba(120,220,255,'+(.5+.3*Math.sin(T*3))+')';x.lineWidth=3;x.beginPath();x.arc(p.x,p.y,50,0,7);x.stroke();x.fillStyle='rgba(120,220,255,.1)';x.fill()}
+    if(mine){x.strokeStyle='rgba(255,183,3,'+(.6+.3*Math.sin(T*3))+')';x.lineWidth=3;x.beginPath();x.arc(p.x,p.y,46,0,7);x.stroke()}
+    if(sel){x.save();x.translate(p.x,p.y);x.rotate(T);x.strokeStyle='#ff4d8d';x.lineWidth=4;x.setLineDash([14,10]);x.beginPath();x.arc(0,0,58,0,7);x.stroke();x.restore();x.setLineDash([])}
+    /* نوار سلامت */
+    x.fillStyle='rgba(0,0,0,.5)';x.fillRect(p.x-30,p.y-56,60,7);x.fillStyle=p.hp/p.mx>.5?'#2fe0a0':p.hp/p.mx>.25?'#ffb703':'#ff4d8d';x.fillRect(p.x-30,p.y-56,60*Math.max(0,p.hp/p.mx),7);
+    x.font='700 17px Vazirmatn,Tahoma';x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.7)';x.lineWidth=4;
+    const nm=(p.on?'● ':'')+p.n+(mine?' (تو)':'');x.strokeText(nm,p.x,p.y+52);x.fillText(nm,p.x,p.y+52);
+  }
+  /* صندوق گنج */
+  if(NV.tre){
+    const t=NV.tre,left=Math.max(0,t.left-(Date.now()-t.t));
+    if(left>0){const ci=cimg('chest'),pl=1+.12*Math.sin(T*4);
+      x.fillStyle='rgba(255,210,90,'+(.18+.1*Math.sin(T*4))+')';x.beginPath();x.arc(t.x,t.y,40*pl,0,7);x.fill();
+      if(ci)x.drawImage(ci,t.x-30,t.y-32+Math.sin(T*2)*3,60,60);
+      x.font='700 15px Vazirmatn,Tahoma';x.fillStyle='#ffe9a8';x.strokeStyle='#000';x.lineWidth=3;
+      const s='گنج '+fa(t.amt)+' · '+fa(Math.ceil(left/1000));x.strokeText(s,t.x,t.y+44);x.fillText(s,t.x,t.y+44)}
+  }
+  /* موشک‌ها */
+  NV.fl=NV.fl.filter(f=>now<f.t0+f.dur);
+  for(const f of NV.fl){
+    if(now<f.t0)continue;
+    const u=(now-f.t0)/f.dur,end=f.int?.62:1,uu=Math.min(u,end)/1;
+    const pos=q=>({x:f.a.x+(f.b.x-f.a.x)*q,y:f.a.y+(f.b.y-f.a.y)*q-Math.sin(Math.PI*q)*90});
+    if(u<end){
+      const p=pos(u),n=pos(Math.min(1,u+.02)),ang=Math.atan2(n.y-p.y,n.x-p.x)+Math.PI/2,mi=cimg(f.k);
+      x.save();x.translate(p.x,p.y);x.rotate(ang);if(mi)x.drawImage(mi,-17,-24,34,34);x.restore();
+      x.fillStyle='rgba(255,200,90,.5)';x.beginPath();x.arc(p.x-Math.sin(ang)*-10,p.y+Math.cos(ang)*-10,4,0,7);x.fill();
+    }else if(!f.done){f.done=1;const p=pos(end);NV.bm.push({x:p.x,y:p.y,t0:now,dur:700,c:f.int?'89,208,255':'255,140,40',r:f.int?30:55})}
+  }
+  NV.bm=NV.bm.filter(b=>now<b.t0+b.dur);
+  for(const b of NV.bm){const u=(now-b.t0)/b.dur;x.fillStyle='rgba('+b.c+','+(1-u)*.8+')';x.beginPath();x.arc(b.x,b.y,b.r*(.3+u),0,7);x.fill();x.strokeStyle='rgba(255,255,255,'+(1-u)+')';x.lineWidth=3;x.beginPath();x.arc(b.x,b.y,b.r*(.5+u*1.2),0,7);x.stroke()}
+  requestAnimationFrame(navDraw);
+}
+
 $('dimg').src=D.pack2;
 let _k=null;try{_k=localStorage.getItem('bt')}catch(e){}
 if(_k)setLoading(true,'در حال ورود...');
