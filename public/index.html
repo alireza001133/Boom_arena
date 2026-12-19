@@ -62,23 +62,71 @@ input[type=number],input.ltr{direction:ltr}
 .note{font-size:12px;color:var(--mute);margin-top:8px}
 table{width:100%;border-collapse:collapse;font-size:12px}
 td,th{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}
-.ov{position:fixed;inset:0;background:var(--bg);z-index:30;display:grid;place-items:center;padding:20px}
-.ov .card{width:100%;max-width:360px}
+/* ===== Login ===== */
+.lg-ov{position:fixed;inset:0;z-index:30;overflow-y:auto;overflow-x:hidden;background:#0a0615;-webkit-overflow-scrolling:touch}
+.lg-ov::before{content:"";position:fixed;inset:-40px;background:url(login-bg.webp) center/cover;filter:blur(26px) brightness(.3) saturate(1.2)}
+.lg{--w:min(100vw,600px);position:relative;width:var(--w);margin:0 auto;padding:calc(var(--w)*.445) 0 calc(28px + env(safe-area-inset-bottom,0px))}
+.lg::before{content:"";position:absolute;top:0;left:0;width:100%;aspect-ratio:1199/1312;background:url(login-bg.webp) center/100% 100% no-repeat;
+  -webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent),linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to bottom,#000 84%,transparent),linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+.lcard{position:relative;z-index:1;width:calc(var(--w)*.84);min-height:calc(var(--w)*.55);margin:0 auto;padding:34px 18px 14px;border:2px solid #7b3ff0;border-radius:22px;
+  background:linear-gradient(180deg,#1e1338,#120a25);box-shadow:inset 0 0 0 1px #2c1758,0 0 26px rgba(150,70,255,.5),0 18px 40px rgba(0,0,0,.6)}
+.ltab{z-index:4;position:absolute;top:0;left:50%;transform:translate(-50%,-50%);min-width:calc(var(--w)*.36);display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 18px;
+  background:#1a0f33;border:2px solid #7b3ff0;border-radius:14px;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 0 14px rgba(150,70,255,.6)}
+.ltab svg{width:18px;height:18px;fill:#c27bff}
+.lh{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;font-weight:800;color:#b45cff}
+.lh svg{width:22px;height:22px;fill:#b45cff}
+.lsub{margin:6px 0 4px;font-size:13px;color:#cbbdf0}
+.fld{margin-top:12px}
+.fld label{margin-bottom:4px;color:#d8c9ff}
+.inp{position:relative}
+.inp input{height:48px;padding:0 46px 0 12px;border:1.5px solid rgba(160,90,255,.75);border-radius:14px;background:linear-gradient(180deg,rgba(80,48,150,.35),rgba(40,22,80,.55));color:#fff;font-size:15px;transition:border-color .15s,box-shadow .15s}
+.inp input:focus{outline:0;border-color:#c27bff;box-shadow:0 0 0 3px rgba(180,92,255,.3)}
+.inp svg{position:absolute;right:14px;top:50%;width:20px;height:20px;margin-top:-10px;fill:#d8c9ff;pointer-events:none}
+.f2{max-height:0;opacity:0;overflow:hidden;transition:max-height .3s ease,opacity .25s ease,margin .3s ease;margin:0 -4px;padding:0 4px}
+.lcard.reg .f2{max-height:96px;opacity:1;margin-top:12px}
+.f2 label{margin-bottom:4px;color:#d8c9ff}
+.le{min-height:22px;margin:8px 0 0;font-size:13px;color:#ff7aa8;text-align:center}
+.lrow{display:flex;gap:10px;margin-top:6px}
+.lb{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;color:#fff}
+.lb svg{width:20px;height:20px;fill:currentColor}
+.lb1{flex:1.2;border:1.5px solid #d9a6ff;background:linear-gradient(180deg,#bd57ff,#7a2bf0);box-shadow:0 0 16px rgba(170,80,255,.65)}
+.lb2{flex:1;border:1.5px solid #7b3ff0;background:linear-gradient(180deg,#1b1233,#120a25);color:#e8dcff}
+.lb:active{transform:translateY(1px)}
+.lb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.lst{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 0;font-size:12px;color:#b9a5ec}
+.lst i{width:8px;height:8px;border-radius:50%;background:#ffb703;display:inline-block}
+.lst.ok i{background:#2fe0a0}.lst.bad i{background:#ff4d8d}
+.lload{position:absolute;inset:0;z-index:3;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(14,8,28,.9);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .2s}
+.lcard.busy .lload{opacity:1;pointer-events:auto}
+.sp{position:relative;width:70px;height:70px;border-radius:50%;border:4px solid rgba(160,90,255,.2);border-top-color:#c27bff;border-right-color:#8a3cf5;animation:spin .9s linear infinite}
+.sp b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;animation:spin .9s linear infinite reverse}
+.lmsg{font-weight:800;font-size:15px;color:#e8dcff}
+@keyframes spin{to{transform:rotate(360deg)}}
 #toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;white-space:nowrap}
 #toast.show{opacity:1}
 .hide{display:none!important}
 </style>
 </head>
 <body>
-<div class="ov" id="login">
-  <div class="card">
-    <h1>بوم آرنا</h1>
-    <p class="sub">با ثبت‌نام ۱۰۰۰ سکه‌ی هدیه می‌گیری. سکه فقط داخل بازی استفاده می‌شود.</p>
-    <div class="row"><div><label>نام کاربری (انگلیسی)</label><input id="lu" class="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div></div>
-    <div class="row"><div><label>رمز عبور</label><input id="lp" type="password" class="ltr" autocomplete="current-password"></div></div>
-    <div class="row"><button class="btn" id="bl">ورود</button><button class="btn g" id="br">ثبت‌نام</button></div>
-    <p class="note l" id="le"></p>
+<div class="lg-ov" id="login">
+ <div class="lg">
+  <div class="lcard" id="lcard">
+   <div class="ltab"><svg viewBox="0 0 24 24"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 8V6a3 3 0 0 1 6 0v3H9zm3 4a2 2 0 0 1 1 3.7V19h-2v-2.3A2 2 0 0 1 12 13z"/></svg><span id="ltt">ورود به سایت</span></div>
+   <h2 class="lh"><svg viewBox="0 0 24 24"><path d="M12.5 2c3.6.2 7 1.9 9.5 4.4-.3 5.2-2.5 9.4-6.6 12.2l-3 .8-2.2-2.2.8-3C7.4 11.2 9.4 6.1 12.5 2zm2 4.5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM6 15c1.4-.1 2.6.9 2.7 2.3C8.9 19 7.5 20.8 4 21c.2-3.500 1-5.400 2-6z"/></svg>بوم آرنا</h2>
+   <p class="lsub" id="lsub">با ثبت‌نام ۱۰۰۰ سکه‌ی هدیه می‌گیری. سکه فقط داخل بازی استفاده می‌شود.</p>
+   <div class="fld"><label for="lu">نام کاربری (انگلیسی)</label><div class="inp"><input id="lu" class="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.400 0-8 2.200-8 5v2h16v-2c0-2.800-3.600-5-8-5z"/></svg></div></div>
+   <div class="fld"><label for="lp">رمز عبور</label><div class="inp"><input id="lp" type="password" class="ltr" autocomplete="current-password"><svg viewBox="0 0 24 24"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 8V6a3 3 0 0 1 6 0v3H9z"/></svg></div></div>
+   <div class="f2"><label for="lp2">تکرار رمز عبور</label><div class="inp"><input id="lp2" type="password" class="ltr" autocomplete="new-password" disabled><svg viewBox="0 0 24 24"><path d="M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5zm-3 8V6a3 3 0 0 1 6 0v3H9z"/></svg></div></div>
+   <p class="le" id="le" role="alert"></p>
+   <div class="lrow">
+    <button class="lb lb1" id="bl" type="button"><svg viewBox="0 0 24 24"><path d="M12.500 2c3.600.2 7 1.900 9.500 4.400-.3 5.200-2.500 9.400-6.600 12.200l-3 .8-2.200-2.200.8-3C7.400 11.200 9.400 6.100 12.500 2zm2 4.500a1.800 1.800 0 1 0 0 3.600 1.800 1.800 0 0 0 0-3.600zM6 15c1.400-.1 2.600.9 2.700 2.300C8.900 19 7.500 20.800 4 21c.2-3.500 1-5.400 2-6z"/></svg><span id="blt">ورود</span></button>
+    <button class="lb lb2" id="br" type="button"><svg viewBox="0 0 24 24"><path d="M2 11.500 21 3l-3 17-5.500-4-3 3v-5L18 7l-9.500 6.500L2 11.500z"/></svg><span id="brt">ثبت‌نام</span></button>
+   </div>
+   <p class="lst" id="lst"><i></i><span id="lstt">در حال اتصال...</span></p>
+   <div class="lload" id="lload" aria-live="polite"><div class="sp"><b>💣</b></div><div class="lmsg" id="lmsg">در حال ورود...</div></div>
   </div>
+ </div>
 </div>
 
 <div class="wrap">
@@ -159,25 +207,61 @@ const VN=['عادی','برنزی','نقره‌ای','طلایی'],VM=[1,1.2,1.5,
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),2000)}
 const tx=(o,q)=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}if(!q)toast('اتصال به سرور برقرار نیست. اینترنت یا VPN را چک کن');return false};
 function conn(){
-  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
-  ws.onopen=()=>{let k=null;try{k=localStorage.getItem('bt')}catch(e){}if(k)tx({t:'auth',token:k})};
-  ws.onclose=()=>setTimeout(conn,1500);
+  setConn('connecting');
+  try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){setConn('bad');setTimeout(conn,3000);return}
+  ws.onopen=()=>{setConn('ok');let k=null;try{k=localStorage.getItem('bt')}catch(e){}
+    if(pend){const o=pend;pend=null;tx(o,1)}else if(k)tx({t:'auth',token:k})};
+  ws.onclose=()=>{setConn('bad');setTimeout(conn,1500)};
+  ws.onerror=()=>setConn('bad');
   ws.onmessage=e=>{const d=JSON.parse(e.data);H[d.t]&&H[d.t](d)};
 }
+/* Login UI */
+let mode='login',busy=false,lt=null,pend=null;
+function setConn(s){
+  const e=$('lst');e.className='lst '+(s==='ok'?'ok':s==='bad'?'bad':'');
+  $('lstt').textContent='نسخه ۲ | '+(s==='ok'?'متصل به سرور':s==='bad'?'خطا در اتصال به سرور':'در حال اتصال...');
+}
+function showErr(m){$('le').textContent=m||''}
+function setLoading(on,msg){
+  busy=on;$('lcard').classList.toggle('busy',on);if(msg)$('lmsg').textContent=msg;clearTimeout(lt);
+  if(on)lt=setTimeout(()=>{pend=null;setLoading(false);showErr('پاسخی از سرور نیامد. اینترنت یا VPN را چک کن و دوباره تلاش کن')},12000);
+}
+function setMode(m){
+  mode=m;const r=m==='reg';
+  $('lcard').classList.toggle('reg',r);
+  $('lp2').disabled=!r;if(!r)$('lp2').value='';
+  $('lp').autocomplete=r?'new-password':'current-password';
+  $('ltt').textContent=r?'ثبت‌نام در سایت':'ورود به سایت';
+  $('blt').textContent=r?'ساخت حساب':'ورود';
+  $('brt').textContent=r?'حساب دارم':'ثبت‌نام';
+  showErr('');
+}
+function submit(){
+  if(busy)return;
+  const u=$('lu').value.trim(),p=$('lp').value,reg=mode==='reg';
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(u))return showErr('نام کاربری باید ۳ تا ۱۶ حرف انگلیسی، عدد یا _ باشد');
+  if(p.length<6)return showErr('رمز حداقل ۶ کاراکتر باشد');
+  if(reg&&p!==$('lp2').value)return showErr('تکرار رمز با رمز اصلی یکسان نیست');
+  showErr('');
+  const o={t:reg?'reg':'login',u,p};
+  setLoading(true,reg?'در حال ساخت حساب...':'در حال ورود...');
+  if(!tx(o,1))pend=o;
+}
 const H={
-  auth(d){try{localStorage.setItem('bt',d.token)}catch(e){}cfg=d;me=d.me;$('login').classList.add('hide');ui();tx({t:'top'})},
+  auth(d){try{localStorage.setItem('bt',d.token)}catch(e){}setLoading(false);$('lp').value='';$('lp2').value='';cfg=d;me=d.me;$('login').classList.add('hide');ui();tx({t:'top'})},
   me(d){me=d.me;ui()},
-  err(d){$('le').textContent=d.m;toast(d.m)},
+  err(d){setLoading(false);showErr(d.m);toast(d.m)},
   toast(d){toast(d.m)},
-  logout(){try{localStorage.removeItem('bt')}catch(e){}$('login').classList.remove('hide')},
+  logout(){try{localStorage.removeItem('bt')}catch(e){}setLoading(false);$('login').classList.remove('hide')},
   notice(d){$('notice').textContent=d.m;$('notice').classList.toggle('hide',!d.m)},
   crash:onCrash,race:onRace,mines:onMines,
   top(d){$('top').innerHTML=d.l.map((x,i)=>`<div><span>${fa(i+1)}. ${esc(x.n)}</span><span class="w">${fa(x.c)}</span></div>`).join('')},
   refresh(){if(tab==='admin')tx({t:'a_users'})},
   a_users:renderAdmin
 };
-$('bl').onclick=()=>{$('le').textContent='';tx({t:'login',u:$('lu').value.trim(),p:$('lp').value})};
-$('br').onclick=()=>{$('le').textContent='';tx({t:'reg',u:$('lu').value.trim(),p:$('lp').value})};
+$('bl').onclick=submit;
+$('br').onclick=()=>{if(!busy){setMode(mode==='reg'?'login':'reg');($('lu').value?$('lp'):$('lu')).focus()}};
+['lu','lp','lp2'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')submit()}));
 $('lo').onclick=()=>{try{localStorage.removeItem('bt')}catch(e){}location.reload()};
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;[...$('tabs').children].forEach(b=>b.classList.toggle('on',b===e.target));['crash','race','mines','earn','shop','admin'].forEach(s=>$(s).classList.toggle('hide',s!==t));if(t==='earn')tx({t:'top'});if(t==='admin')tx({t:'a_users'})};
 function ui(){
@@ -286,6 +370,8 @@ $('ansend').onclick=()=>tx({t:'a_notice',m:$('an').value});
 $('ao').onclick=e=>{const o=e.target.dataset.o;if(o)tx({t:'a_order',id:+o,ok:e.target.dataset.k==='1'})};
 $('at').onclick=e=>{const t=e.target.dataset;if(t.bu)tx({t:'a_ban',n:t.bu,b:t.b==='1'});if(t.gu)$('gu').value=t.gu};
 $('at').onchange=e=>{const n=e.target.dataset.vu;if(n)tx({t:'a_vip',n,v:+e.target.value})};
+let _k=null;try{_k=localStorage.getItem('bt')}catch(e){}
+if(_k)setLoading(true,'در حال ورود...');
 conn();
 </script>
 </body>
