@@ -1,9 +1,11 @@
+import {Game} from './game.js';
 const VM=[1,1.2,1.5,2],VP=[0,2000,8000,25000];
 const PACKS=[{c:1000,p:19000},{c:5500,p:99000},{c:12000,p:199000},{c:30000,p:449000}];
-/* نبرد دریا: قایق‌ها / موشک‌ها / پدافند */
-const BT={fish:{c:100,r:.05,m:30},cargo:{c:700,r:.4,m:20},tank:{c:3500,r:2,m:10}};
-const MS={s:{c:120,d:100,i:1},c:{c:400,d:300,i:1},b:{c:900,d:700,i:.55}};
-const DF={aa:{c:500,m:12},wall:{c:400,m:10}};
+/* قیمت تومانی VIP (برنزی، نقره‌ای، طلایی) */
+const VIPP=[0,39000,149000,399000];
+const DAY=864e5,KEEP_DONE=7*DAY,KEEP_WAIT=DAY;
+/* تبدیل رقم فارسی/عربی به انگلیسی */
+const enDigits=s=>String(s||'').replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
 const STAKES=[0,50,100,500,1000,5000];
 const WL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const rnd=()=>(crypto.getRandomValues(new Uint32Array(1))[0]+1)/4294967297;
@@ -34,10 +36,11 @@ export default {
 export class Arena{
   constructor(ctx,env){
     this.ctx=ctx;this.env=env;this.ADMIN=(env.ADMIN_USER||'admin').toLowerCase();
-    this.users={};this.orders=[];this.notice='';this.socks=new Set();this.dirty=new Set();this.timer=null;this.tk=0;
+    this.users=Object.create(null);this.orders=[];this.notice='';this.refs=[];this.socks=new Set();this.timer=null;this.tk=0;
+    this.dirty=new Set();this.slow=new Set();this.meta=new Set();this.ft=null;this.st=null;this.lastEsc='[]';
     this.chat=[];this.dms={};this.dirtyDm=new Set();
-    this.rooms={};this.inroom={};this.lobbyDirty=false;
-    this.feed=[];this.fid=0;this.tre=null;this.nextTre=Date.now()+20000;
+    this.rooms=Object.create(null);this.inroom=Object.create(null);this.lobbyDirty=false;
+    this.marches=[];this.season=null;this.clans=Object.create(null);this.dirtyClan=new Set();this.fails=new Map();
     this.C={ph:'wait',end:Date.now()+6000,cp:1,t0:0,m:1,bets:{},hist:[]};
     this.R={ph:'bet',end:Date.now()+12000,t0:0,w:0,times:[],bets:{},hist:[]};
     ctx.blockConcurrencyWhile(async()=>{
@@ -46,17 +49,65 @@ export class Arena{
       this.orders=(await ctx.storage.get('orders'))||[];
       this.notice=(await ctx.storage.get('notice'))||'';
       this.chat=(await ctx.storage.get('chat'))||[];
+      this.refs=(await ctx.storage.get('refs'))||[];
+      /* سفارش‌های قدیمی: تبدیل به ساختار جدید */
+      for(const o of this.orders){
+        if(!o.to){o.to=o.n;o.k='c';o.ts=o.id;this.meta.add('orders')}
+        if(o.s!=='pending'&&o.s!=='wait'&&!o.done){o.done=Date.now();this.meta.add('orders')}
+        if(o.s==='ok'&&o.ref&&!this.refs.includes(this.normRef(o.ref))){this.refs.push(this.normRef(o.ref));this.meta.add('refs')}
+      }
+      this.cleanOrders();
+      this.marches=(await ctx.storage.get('marches'))||[];
+      this.season=(await ctx.storage.get('season'))||null;
+      for(const c of (await ctx.storage.list({prefix:'clan:'})).values())this.clans[c.id]=c;
+      for(const u of Object.values(this.users))if(u.nav){this.convertNavy(u);this.dirty.add(u.name)}
+      this.seasonCheck();
+      /* شرط‌هایی که با ری‌استارت سرور نیمه‌کاره مانده‌اند برمی‌گردند */
+      const esc=(await ctx.storage.get('escrow'))||[];
+      for(const [n,a] of esc){const u=this.users[n];if(u){u.coins+=a;this.dirty.add(n)}}
+      this.lastEsc=JSON.stringify(esc);
+      await this.flush();
     });
   }
-  save(u){if(u)this.dirty.add(u.name);else this.dirtyMeta=true}
+  /* ---------- ذخیره‌سازی ---------- */
+  save(u){this.dirty.add(u.name);this.later()}
+  /* تغییرهایی که اگر گم شوند دوباره حساب می‌شوند (درآمد خودکار): هر ۶۰ ثانیه */
+  lazy(u){this.slow.add(u.name);if(!this.st)this.st=setTimeout(()=>this.flushAll(),60000)}
+  touch(k){this.meta.add(k);this.later()}
+  later(ms=3000){if(!this.ft)this.ft=setTimeout(()=>this.flush(),ms)}
+  flushAll(){clearTimeout(this.st);this.st=null;for(const n of this.slow)this.dirty.add(n);this.slow.clear();return this.flush()}
+  /* سکه‌هایی که الان روی میز هستند */
+  escrow(){
+    const a=[],C=this.C,R=this.R;
+    if(C.ph!=='crash')for(const [n,b] of Object.entries(C.bets))if(!b.cash)a.push([n,b.amt]);
+    if(R.ph!=='result')for(const [n,b] of Object.entries(R.bets))a.push([n,b.a]);
+    for(const r of Object.values(this.rooms))if(r.st!=='done'&&r.stake)for(const n of r.p)if(n)a.push([n,r.stake]);
+    return a}
   async flush(){
-    const o={};
-    for(const n of this.dirty)o['u:'+n]=this.users[n];
-    this.dirty.clear();
-    for(const k of this.dirtyDm)o['dm:'+k]=this.dms[k];
-    this.dirtyDm.clear();
-    if(this.dirtyMeta){o.orders=this.orders;o.notice=this.notice;o.chat=this.chat;this.dirtyMeta=false}
-    if(Object.keys(o).length)await this.ctx.storage.put(o);
+    clearTimeout(this.ft);this.ft=null;
+    const names=[...this.dirty],dms=[...this.dirtyDm],metas=[...this.meta],cls=[...this.dirtyClan],E=[];
+    this.dirtyClan.clear();
+    for(const i of cls)if(this.clans[i])E.push(['clan:'+i,this.clans[i]]);
+    this.dirty.clear();this.dirtyDm.clear();this.meta.clear();
+    for(const n of names){this.slow.delete(n);E.push(['u:'+n,this.users[n]])}
+    for(const k of dms)E.push(['dm:'+k,this.dms[k]]);
+    for(const k of metas)E.push([k,this[k]]);
+    const esc=this.escrow(),ej=JSON.stringify(esc),prev=this.lastEsc;
+    if(ej!==prev){E.push(['escrow',esc]);this.lastEsc=ej}
+    if(!E.length)return;
+    try{
+      /* هر put حداکثر ۱۲۸ کلید. بدون await بین putها = همه با هم و اتمیک ثبت می‌شوند */
+      const ps=[];
+      for(let i=0;i<E.length;i+=128)ps.push(this.ctx.storage.put(Object.fromEntries(E.slice(i,i+128))));
+      await Promise.all(ps);
+    }catch(e){
+      console.error('flush failed',e&&e.message);
+      for(const n of names)this.dirty.add(n);
+      for(const k of dms)this.dirtyDm.add(k);
+      for(const k of metas)this.meta.add(k);
+      for(const i of cls)this.dirtyClan.add(i);
+      this.lastEsc=null;this.later(5000);
+    }
   }
   send(ws,o){try{ws.send(JSON.stringify(o))}catch(e){}}
   bc(o){const s=JSON.stringify(o);for(const w of this.socks){try{w.send(s)}catch(e){}}}
@@ -84,7 +135,7 @@ export class Arena{
     return new Response(null,{status:101,webSocket:c});
   }
   start(){if(this.timer)return;this.timer=setInterval(()=>this.tick(),100)}
-  async stop(){clearInterval(this.timer);this.timer=null;await this.flush()}
+  async stop(){clearInterval(this.timer);this.timer=null;await this.flushAll()}
 
   cashC(n,x){const b=this.C.bets[n];if(!b||b.cash)return;b.cash=+x.toFixed(2);const u=this.users[n];u.coins+=Math.floor(b.amt*b.cash);this.save(u);this.me(u)}
   tick(){
@@ -93,12 +144,12 @@ export class Arena{
     if(C.ph==='run'){
       C.m=Math.exp(0.09*(now-C.t0)/1000);
       for(const [n,b] of Object.entries(C.bets))if(!b.cash&&b.auto&&b.auto<C.cp&&C.m>=b.auto)this.cashC(n,b.auto);
-      if(C.m>=C.cp){C.m=C.cp;C.ph='crash';C.end=now+3500;C.hist.unshift(C.cp);C.hist=C.hist.slice(0,15)}
+      if(C.m>=C.cp){C.m=C.cp;C.ph='crash';C.end=now+3500;C.hist.unshift(C.cp);C.hist=C.hist.slice(0,15);if(Object.keys(C.bets).length)this.later(0)}
     }else if(C.ph==='crash'&&now>=C.end){C.ph='wait';C.end=now+6000;C.bets={};C.m=1}
     this.bc({t:'crash',ph:C.ph,m:+C.m.toFixed(2),left:Math.max(0,C.end-now),hist:C.hist,bets:Object.entries(C.bets).map(([n,b])=>({n,a:b.amt,c:b.cash}))});
     if(this.tk%3===0){
       if(R.ph==='bet'&&now>=R.end){R.ph='race';R.t0=now;R.w=rint(0,4);R.times=[0,1,2,3].map(i=>i===R.w?6+rnd()*1.5:7.6+rnd()*1.6);R.end=now+9800}
-      else if(R.ph==='race'&&now>=R.end){R.ph='result';R.end=now+4500;R.hist.unshift(R.w);R.hist=R.hist.slice(0,10);
+      else if(R.ph==='race'&&now>=R.end){R.ph='result';if(Object.keys(R.bets).length)this.later(0);R.end=now+4500;R.hist.unshift(R.w);R.hist=R.hist.slice(0,10);
         for(const [n,b] of Object.entries(R.bets))if(b.c===R.w){const u=this.users[n];u.coins+=Math.floor(b.a*3.7);this.save(u);this.me(u)}}
       else if(R.ph==='result'&&now>=R.end){R.ph='bet';R.end=now+12000;R.bets={}}
       this.bc({t:'race',ph:R.ph,left:Math.max(0,R.end-now),el:now-R.t0,times:R.ph==='bet'?[]:R.times,w:R.ph==='result'?R.w:-1,hist:R.hist,bets:Object.entries(R.bets).map(([n,b])=>({n,a:b.a,c:b.c}))});
@@ -107,10 +158,8 @@ export class Arena{
     if(this.lobbyDirty){this.lobbyDirty=false;this.bc({t:'lobby',l:this.lobby()})}
     if(this.tk%10===0){
       for(const w of this.socks){w.n=0;w.tp=0}
-      if(!this.tre&&now>this.nextTre){this.tre={x:rint(80,920),y:rint(80,520),amt:rint(100,500),end:now+60000};this.nextTre=now+150000}
-      else if(this.tre&&now>this.tre.end)this.tre=null;
+      this.warTick();
     }
-    if(this.tk%300===0)this.flush();
   }
 
   /* ---------- چت ---------- */
@@ -168,55 +217,6 @@ export class Arena{
         if(r.g==='rps'){const [a,b]=r.pick;this.finish(r,a===null&&b===null?'d':a===null?1:0)}
         else this.finish(r,r.turn^1)}}}
 
-  /* ---------- نبرد دریا ---------- */
-  inc(n){return n.boats.fish*BT.fish.r+n.boats.cargo*BT.cargo.r+n.boats.tank*BT.tank.r}
-  mx(n){return 1000+n.wall*500}
-  vh(n){return Math.min(this.mx(n),n.hp+this.mx(n)*0.02*(Date.now()-n.t)/60000)}
-  cap(n){return 4+2*(n.boats.fish+n.boats.cargo+n.boats.tank)}
-  nv(u){
-    if(!u.nav){
-      let x,y,t=0;const P=Object.values(this.users).filter(z=>z.nav);
-      do{x=rint(70,930);y=rint(70,530);t++}while(t<40&&P.some(z=>Math.hypot(z.nav.x-x,z.nav.y-y)<80));
-      u.nav={x,y,cash:300,boats:{fish:1,cargo:0,tank:0},ms:{s:0,c:0,b:0},aa:0,wall:0,hp:1000,t:Date.now(),sh:Date.now()+9e5,score:0,kills:0,la:0};this.save(u)}
-    const n=u.nav,now=Date.now();
-    n.hp=this.vh(n);
-    n.cash+=Math.min((now-n.t)/1000,3600)*this.inc(n);n.t=now;
-    return n}
-  nview(n){const now=Date.now();return{x:n.x,y:n.y,cash:Math.floor(n.cash),boats:n.boats,ms:n.ms,aa:n.aa,wall:n.wall,hp:Math.floor(n.hp),mx:this.mx(n),sh:Math.max(0,n.sh-now),score:n.score,kills:n.kills,inc:+this.inc(n).toFixed(2),cap:this.cap(n)}}
-  navMap(ws,u,cfg){
-    const n=this.nv(u),now=Date.now();
-    const pl=Object.values(this.users).filter(x=>x.nav&&!x.banned).slice(0,200).map(x=>({n:x.name,x:x.nav.x,y:x.nav.y,hp:Math.floor(this.vh(x.nav)),mx:this.mx(x.nav),sh:x.nav.sh>now,sc:x.nav.score,on:!!this.wsOf(x.name)}));
-    const o={t:'n_map',me:this.nview(n),pl,tre:this.tre&&{x:this.tre.x,y:this.tre.y,amt:this.tre.amt,left:this.tre.end-now},feed:this.feed.slice(-12)};
-    if(cfg)o.cfg={BT,MS,DF};
-    this.send(ws,o)}
-  atk(ws,u,d){
-    const er=m=>this.send(ws,{t:'toast',m}),n=this.nv(u),now=Date.now();
-    const v=this.users[String(d.to||'').toLowerCase()];
-    if(!v||v===u||v.banned||!v.nav)return er('هدف معتبر نیست');
-    const m=this.nv(v);
-    if(m.sh>now)return er('هدف زیر سپر محافظ است');
-    if(now-n.la<4000)return er('موشک‌ها در حال آماده‌سازی‌اند');
-    const F=d.f&&typeof d.f==='object'?d.f:{},f={};let tot=0;
-    for(const k of ['s','c','b']){const q=Math.max(0,Math.min(Math.floor(+F[k])||0,n.ms[k]));f[k]=q;tot+=q}
-    if(!tot)return er('موشکی انتخاب نشده');
-    n.la=now;n.sh=0;
-    let hit=0,int=0,dmg=0;
-    for(const k of ['s','c','b'])for(let i=0;i<f[k];i++){n.ms[k]--;if(rnd()<Math.min(.8,m.aa*.07*MS[k].i))int++;else{hit++;dmg+=MS[k].d}}
-    m.hp-=dmg;
-    let loot=Math.min(Math.floor(m.cash*.2),Math.floor(dmg*1.2)),des=0;
-    m.cash-=loot;n.cash+=loot;
-    if(m.hp<=0){
-      des=1;const l2=Math.floor(m.cash*.25);m.cash-=l2;n.cash+=l2+300;loot+=l2+300;
-      for(const b in m.boats)m.boats[b]=Math.floor(m.boats[b]*.7);
-      if(m.boats.fish<1)m.boats.fish=1;
-      for(const k in m.ms)m.ms[k]=Math.floor(m.ms[k]/2);
-      m.hp=this.mx(m);m.sh=now+18e5;n.kills++;n.score+=10}
-    n.score+=hit;m.score+=int;
-    this.save(u);this.save(v);
-    this.feed.push({id:++this.fid,ts:now,a:u.name,b:v.name,h:hit,i:int,d:des,dm:dmg});if(this.feed.length>25)this.feed.shift();
-    this.sendU(u.name,{t:'n_res',to:v.name,hit,int,dmg,loot,des,hp:Math.max(0,Math.floor(m.hp)),mx:this.mx(m)});
-    this.sendU(v.name,{t:'toast',m:'⚠️ '+u.name+' به پایگاه تو حمله کرد: '+hit+' برخورد، '+int+' رهگیری'+(des?' — پایگاه نابود شد!':'')})}
-
   async doAuth(ws,d){
     const err=m=>this.send(ws,{t:'err',m});let u;
     if(d.t==='auth'){u=Object.values(this.users).find(x=>x.token&&x.token===d.token);if(!u)return this.send(ws,{t:'logout'})}
@@ -229,11 +229,16 @@ export class Arena{
         const salt=rbytes(8),h=await hash(p,salt);
         if(this.users[n])return err('این نام قبلاً گرفته شده');
         u=this.users[n]={name:n,salt,hash:h,coins:1000,vip:0,mine:1,lastCollect:Date.now(),daily:0,wheel:0,banned:false,created:Date.now()};
-      }else{u=this.users[n];if(!u||(await hash(p,u.salt))!==u.hash)return err('نام کاربری یا رمز اشتباه است')}
+      }else{
+        const now=Date.now(),F=(this.fails.get(n)||[]).filter(t=>now-t<6e5);
+        if(F.length>=8)return err('تلاش زیاد. ۱۰ دقیقه دیگر دوباره امتحان کن');
+        u=this.users[n];
+        if(!u||(await hash(p,u.salt))!==u.hash){F.push(now);this.fails.set(n,F);return err('نام کاربری یا رمز اشتباه است')}
+        this.fails.delete(n)}
       u.token=u.token||rbytes(16);
     }
-    ws.u=u;this.save(u);
-    this.send(ws,{t:'auth',token:u.token,me:this.pub(u),card:this.env.CARD_INFO||'',packs:PACKS,vp:VP,adm:this.ADMIN});
+    ws.u=u;this.warTick();this.K(u);this.save(u);
+    this.send(ws,{t:'auth',token:u.token,me:this.pub(u),card:this.env.CARD_INFO||'',packs:PACKS,vp:VP,vipp:VIPP,adm:this.ADMIN});
     this.send(ws,this.mview(u));
     this.send(ws,{t:'cg_all',l:this.chat});
     this.send(ws,{t:'dm_list',l:this.inbox(u)});
@@ -245,6 +250,7 @@ export class Arena{
     const T=d.t,C=this.C,R=this.R;
     if(T==='reg'||T==='login'||T==='auth')return this.doAuth(ws,d);
     const u=ws.u;if(!u)return;
+    this.warTick();
     if(u.banned)return this.send(ws,{t:'err',m:'حساب تو مسدود شده است'});
     const amt=Math.floor(+d.a),ok=()=>amt>=10&&amt<=100000&&amt<=u.coins;
     const collect=()=>{const el=Math.min((Date.now()-u.lastCollect)/1000,3600);u.coins+=el*u.mine*VM[u.vip];u.lastCollect=Date.now()};
@@ -260,25 +266,28 @@ export class Arena{
         else{g.open.push(i);if(g.open.length===25-g.k){const p=Math.floor(g.amt*mm(g.open.length,g.k));u.coins+=p;this.send(ws,{t:'mines',st:'over',win:true,mines:g.mi,open:g.open,pay:p});u.g=null;done()}else{this.save(u);this.send(ws,this.mview(u))}}}break;
       case'mcash':{const g=u.g;if(g&&g.open.length){const p=Math.floor(g.amt*mm(g.open.length,g.k));u.coins+=p;this.send(ws,{t:'mines',st:'over',win:true,mines:g.mi,open:g.open,pay:p});u.g=null;done()}}break;
       case'tap':{const n=Math.min(Math.max(Math.floor(+d.n)||0,0),12-ws.tp);ws.tp+=n;if(n){u.coins+=n*VM[u.vip];done()}}break;
-      case'collect':collect();done();break;
+      case'collect':collect();this.lazy(u);this.me(u);break;
       case'upg':{collect();const c=Math.round(80*Math.pow(u.mine,1.7));if(u.coins>=c){u.coins-=c;u.mine++}done()}break;
       case'daily':if(Date.now()-u.daily>=864e5){u.daily=Date.now();u.coins+=300*VM[u.vip];done()}break;
       case'wheel':if(Date.now()-u.wheel>=6e4){u.wheel=Date.now();const p=[20,50,50,100,100,150,250,500,1000][rint(0,9)];u.coins+=p*VM[u.vip];done();this.send(ws,{t:'toast',m:'برنده شدی: '+Math.round(p*VM[u.vip])+' سکه'})}break;
       case'vip':{const v=Math.floor(+d.v);if(v>u.vip&&v<=3&&u.coins>=VP[v]){u.coins-=VP[v];u.vip=v;done()}}break;
-      case'order':{const i=Math.floor(+d.p),ref=String(d.ref||'').slice(0,40);
-        if(PACKS[i]&&ref&&this.orders.filter(o=>o.n===u.name&&o.s==='pending').length<3){this.orders.push({id:Date.now(),n:u.name,c:PACKS[i].c,p:PACKS[i].p,ref,s:'pending'});this.save();this.send(ws,{t:'toast',m:'سفارش ثبت شد. بعد از تأیید ادمین سکه اضافه می‌شود'})}}break;
+      case'o_new':this.orderNew(ws,u,d);break;
+      case'o_pay':this.orderPay(ws,u,d);break;
+      case'o_cancel':{const i=this.orders.findIndex(o=>o.id===d.id&&o.n===u.name&&o.s==='wait');
+        if(i>=0){this.orders.splice(i,1);this.touch('orders')}this.myOrders(ws,u)}break;
+      case'o_list':this.myOrders(ws,u);break;
       case'top':this.send(ws,{t:'top',l:Object.values(this.users).sort((a,b)=>b.coins-a.coins).slice(0,10).map(x=>({n:x.name,c:Math.floor(x.coins)}))});break;
 
       /* چت عمومی */
       case'cg':{const m=this.clean(d.m);if(!m||!this.rl(ws))break;
         const g={f:u.name,m,ts:Date.now(),a:u.name===this.ADMIN?1:0};
-        this.chat.push(g);if(this.chat.length>60)this.chat.shift();this.save();this.bc({t:'cg',m:g})}break;
+        this.chat.push(g);if(this.chat.length>60)this.chat.shift();this.touch('chat');this.bc({t:'cg',m:g})}break;
       /* پیام خصوصی و پشتیبانی (پیام به ادمین هم همین است) */
       case'dm':{const to=String(d.to||'').toLowerCase(),m=this.clean(d.m),v=this.users[to];
         if(!v||to===u.name)return er('این کاربر وجود ندارد'+(to===this.ADMIN?' (ادمین هنوز ثبت‌نام نکرده)':''));
         if(!m||!this.rl(ws))break;
         const k=this.dk(u.name,to),L=await this.dm(k),g={f:u.name,m,ts:Date.now()};
-        L.push(g);if(L.length>100)L.shift();this.dirtyDm.add(k);
+        L.push(g);if(L.length>100)L.shift();this.dirtyDm.add(k);this.later();
         u.inbox=u.inbox||{};v.inbox=v.inbox||{};
         u.inbox[to]={ts:g.ts,last:m.slice(0,40),unread:0};
         v.inbox[u.name]={ts:g.ts,last:m.slice(0,40),unread:((v.inbox[u.name]||{}).unread||0)+1};
@@ -313,37 +322,69 @@ export class Arena{
       case'rleave':{const r=this.rooms[this.inroom[u.name]];if(!r)break;
         if(r.st==='wait')this.cancelRoom(r);else if(r.st==='play')this.finish(r,r.p.indexOf(u.name)^1)}break;
 
-      /* نبرد دریا */
-      case'n_map':this.navMap(ws,u,!!d.cfg);break;
-      case'n_buy':{const n=this.nv(u),k=String(d.k),q=d.q===5?5:1,o=BT[k];if(!o)break;
-        if(n.boats[k]+q>o.m)return er('به سقف تعداد این قایق رسیدی');
-        if(n.cash<o.c*q)return er('طلای دریا کافی نیست');
-        n.cash-=o.c*q;n.boats[k]+=q;this.save(u);this.navMap(ws,u)}break;
-      case'n_mk':{const n=this.nv(u),k=String(d.k),q=d.q===5?5:1,o=MS[k];if(!o)break;
-        const have=n.ms.s+n.ms.c+n.ms.b;
-        if(have+q>this.cap(n))return er('انبار موشک پر است. قایق بیشتر بساز');
-        if(n.cash<o.c*q)return er('طلای دریا کافی نیست');
-        n.cash-=o.c*q;n.ms[k]+=q;this.save(u);this.navMap(ws,u)}break;
-      case'n_def':{const n=this.nv(u),k=String(d.k),o=DF[k];if(!o)break;
-        if(n[k]+1>o.m)return er('به سقف رسیدی');
-        if(n.cash<o.c)return er('طلای دریا کافی نیست');
-        n.cash-=o.c;n[k]++;this.save(u);this.navMap(ws,u)}break;
-      case'n_dep':{const n=this.nv(u);if(amt>=1&&amt<=u.coins){u.coins-=amt;n.cash+=amt;done()}this.navMap(ws,u)}break;
-      case'n_wd':{const n=this.nv(u);if(amt>=1&&amt<=n.cash){n.cash-=amt;u.coins+=Math.floor(amt*.8);done()}this.navMap(ws,u)}break;
-      case'n_tre':{const n=this.nv(u);if(this.tre){n.cash+=this.tre.amt;this.send(ws,{t:'toast',m:'گنج پیدا شد: '+this.tre.amt+' طلا'});this.feed.push({id:++this.fid,ts:Date.now(),a:u.name,tr:this.tre.amt});this.tre=null;this.save(u)}else er('کس دیگری زودتر گنج را برداشت');this.navMap(ws,u)}break;
-      case'n_atk':this.atk(ws,u,d);this.navMap(ws,u);break;
-      default:if(u.name===this.ADMIN)this.admin(ws,d)}
+      default:
+        if(/^(k|cl)_/.test(T))this.game(ws,u,d);
+        else if(u.name===this.ADMIN)this.admin(ws,d)}
   }
+  /* ---------- فروشگاه ---------- */
+  normRef(r){return enDigits(r).replace(/[\s\-_.]/g,'').toUpperCase().slice(0,40)}
+  cleanOrders(){
+    const now=Date.now(),n=this.orders.length;
+    this.orders=this.orders.filter(o=>o.s==='pending'||(o.s==='wait'?now-o.ts<KEEP_WAIT:now-o.done<KEEP_DONE));
+    if(n!==this.orders.length)this.touch('orders')}
+  myOrders(ws,u,open){this.cleanOrders();this.send(ws,{t:'orders',open,l:this.orders.filter(o=>o.n===u.name).slice(-20).reverse()})}
+  orderNew(ws,u,d){
+    const er=m=>this.send(ws,{t:'toast',m});this.cleanOrders();
+    const k=d.k==='v'?'v':'c',i=Math.floor(+d.i),to=String(d.to||u.name).trim().toLowerCase(),t=this.users[to];
+    const base=k==='v'?VIPP[i]:PACKS[i]&&PACKS[i].p;
+    if(!base)return er('بسته معتبر نیست');
+    if(!t||t.banned)return er('این آیدی وجود ندارد');
+    if(k==='v'&&t.vip>=i)return er('این حساب همین سطح یا بالاتر را دارد');
+    if(this.orders.filter(o=>o.n===u.name&&o.s==='pending').length>=3)return er('۳ سفارش در انتظار داری. صبر کن تا بررسی شوند');
+    this.orders=this.orders.filter(o=>!(o.n===u.name&&o.s==='wait'));
+    /* مبلغ یکتا: چند تومن بیشتر از قیمت */
+    const used=new Set(this.orders.filter(o=>o.s==='wait'||o.s==='pending').map(o=>o.p));
+    let p=base+rint(1,100);for(let x=0;used.has(p)&&x<500;x++)p=base+rint(1,1000);
+    if(used.has(p))return er('الان امکان ثبت نیست. کمی بعد دوباره امتحان کن');
+    const id=Math.max(Date.now(),...this.orders.map(o=>o.id+1));
+    this.orders.push({id,n:u.name,to,k,i,c:k==='c'?PACKS[i].c:0,p,s:'wait',ts:Date.now()});
+    this.touch('orders');this.myOrders(ws,u,id)}
+  orderPay(ws,u,d){
+    const er=m=>this.send(ws,{t:'toast',m});this.cleanOrders();
+    const o=this.orders.find(x=>x.id===d.id&&x.n===u.name&&x.s==='wait');
+    if(!o){er('این سفارش منقضی شده. دوباره انتخاب کن');return this.myOrders(ws,u)}
+    const m=/^(\d{1,2}):(\d{2})$/.exec(enDigits(d.time).trim()),ref=this.normRef(d.ref);
+    if(!m||+m[1]>23||+m[2]>59)return er('ساعت پرداخت را درست وارد کن');
+    if(!/^[0-9A-Z]{4,40}$/.test(ref))return er('کد پیگیری درست نیست');
+    if(this.refs.includes(ref)||this.orders.some(x=>x.s==='pending'&&x.ref===ref))return er('این کد پیگیری قبلاً ثبت شده');
+    o.ref=ref;o.time=m[1].padStart(2,'0')+':'+m[2];o.s='pending';o.ts=Date.now();
+    this.touch('orders');er('سفارش ثبت شد. بعد از تأیید ادمین اعمال می‌شود');this.myOrders(ws,u)}
+  decide(ws,d){
+    const er=m=>this.send(ws,{t:'toast',m});
+    const o=this.orders.find(x=>x.id===d.id&&x.s==='pending');if(!o)return er('این سفارش قبلاً بررسی شده');
+    const w=this.users[o.to];
+    if(d.ok){
+      if(!w||w.banned)return er('حساب مقصد وجود ندارد یا مسدود است');
+      if(o.k==='v'){if(w.vip>=o.i)return er('حساب مقصد همین VIP را دارد. سفارش را رد کن و پول را برگردان');w.vip=o.i}
+      else w.coins+=o.c;
+      this.save(w);this.me(w);this.refs.push(o.ref);if(this.refs.length>5000)this.refs.shift();this.touch('refs');
+      this.sendU(o.to,{t:'toast',m:'✅ خرید تأیید شد و به حسابت اضافه شد'});
+    }else o.why=String(d.why||'').trim().slice(0,100);
+    o.s=d.ok?'ok':'no';o.done=Date.now();this.touch('orders');
+    for(const s of this.socks)if(s.u&&s.u.name===o.n)this.myOrders(s,s.u);
+    this.later(0)}
+
   admin(ws,d){
     const t=this.users[String(d.n||'').toLowerCase()],U=Object.values(this.users);
     switch(d.t){
-      case'a_users':this.send(ws,{t:'a_users',stats:{users:U.length,online:this.socks.size,coins:Math.floor(U.reduce((s,x)=>s+x.coins,0)),pending:this.orders.filter(o=>o.s==='pending').length},l:U.sort((a,b)=>b.coins-a.coins).slice(0,100).map(x=>({n:x.name,c:Math.floor(x.coins),v:x.vip,b:x.banned,on:!!this.wsOf(x.name)})),orders:this.orders.slice(-50).reverse()});break;
+      case'a_users':this.cleanOrders();this.send(ws,{t:'a_users',stats:{users:U.length,online:this.socks.size,coins:Math.floor(U.reduce((s,x)=>s+x.coins,0)),pending:this.orders.filter(o=>o.s==='pending').length},l:U.sort((a,b)=>b.coins-a.coins).slice(0,100).map(x=>({n:x.name,c:Math.floor(x.coins),v:x.vip,b:x.banned,on:!!this.wsOf(x.name)})),orders:[...this.orders.filter(o=>o.s==='pending'),...this.orders.filter(o=>o.s==='ok'||o.s==='no').slice(-30).reverse()].map(o=>({...o,ex:!!(this.users[o.to]&&!this.users[o.to].banned)}))});break;
       case'a_give':if(t){t.coins=Math.max(0,t.coins+Math.floor(+d.a||0));this.save(t);this.me(t);this.send(ws,{t:'toast',m:'انجام شد'})}break;
       case'a_vip':if(t){t.vip=Math.min(3,Math.max(0,Math.floor(+d.v)||0));this.save(t);this.me(t)}break;
       case'a_ban':if(t&&t.name!==this.ADMIN){t.banned=!!d.b;this.save(t)}break;
-      case'a_notice':this.notice=String(d.m||'').slice(0,200);this.save();this.bc({t:'notice',m:this.notice});break;
-      case'a_clearchat':this.chat=[];this.save();this.bc({t:'cg_all',l:[]});break;
-      case'a_order':{const o=this.orders.find(x=>x.id===d.id&&x.s==='pending'),w=o&&this.users[o.n];if(o&&w){o.s=d.ok?'ok':'no';if(d.ok){w.coins+=o.c;this.save(w);this.me(w)}this.save()}}break;
+      case'a_notice':this.notice=String(d.m||'').slice(0,200);this.touch('notice');this.bc({t:'notice',m:this.notice});break;
+      case'a_clearchat':this.chat=[];this.touch('chat');this.bc({t:'cg_all',l:[]});break;
+      case'a_order':this.decide(ws,d);break;
     }
   }
 }
+Object.assign(Arena.prototype,Game);
